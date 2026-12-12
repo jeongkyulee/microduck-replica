@@ -71,6 +71,18 @@ HEAD_BODY_NAMES = (
     "bearing_roll",
 )
 MASS_INERTIA_RANDOMIZATION_RANGE = (0.95, 1.05)  # ±5% applied to BOTH mass and inertia together.
+# Custom build (duck-1372, 2026-12-12): the head carries an extra payload at its
+# front (see HEAD_PAYLOAD_* in microduck_constants.py). Its real mass and
+# position are only estimated, so both are randomized. Applied to every task by
+# add_head_payload_randomization(). The payload frame is world-aligned at HOME:
+# axis 0 = forward, 1 = left, 2 = up.
+ENABLE_HEAD_PAYLOAD_RANDOMIZATION = True
+HEAD_PAYLOAD_MASS_RANGE = (0.050, 0.080)  # kg, front-of-head extra mass
+HEAD_PAYLOAD_COM_RANGES = {
+    0: (-0.010, 0.010),  # forward/back: world x 30-50 mm (front of head / camera)
+    1: (-0.005, 0.005),  # left/right
+    2: (-0.006, 0.006),  # up/down (the head shell is 7 mm taller)
+}
 KP_RANDOMIZATION_RANGE = (0.85, 1.15)  # ±15%
 KD_RANDOMIZATION_RANGE = (0.9, 1.1)  # ±10% (can increase to 0.8-1.2)
 JOINT_FRICTION_RANDOMIZATION_RANGE = (0.9, 1.1)
@@ -117,7 +129,11 @@ from mjlab.tasks.velocity.mdp import UniformVelocityCommandCfg
 from mjlab.tasks.velocity.velocity_env_cfg import make_velocity_env_cfg
 from mjlab.utils.noise import UniformNoiseCfg as Unoise
 
-from mjlab_microduck.robot.microduck_constants import MICRODUCK_WALK_ROBOT_CFG
+from mjlab_microduck.robot.microduck_constants import (
+    HEAD_PAYLOAD_BODY,
+    HEAD_PAYLOAD_MASS,
+    MICRODUCK_WALK_ROBOT_CFG,
+)
 from mjlab_microduck.tasks import mdp as microduck_mdp
 from mjlab_microduck.tasks.symmetry import PpoWithSymmetryCfg, SYMMETRY_CFG
 
@@ -188,6 +204,34 @@ def _soften_terrain_contacts(spec: _mujoco.MjSpec) -> None:
         geom.solimp = [0.85, 0.95, 0.001, 0.5, 2.0]  # slightly softer impedance
         count += 1
     print(f"[rough terrain] spec_fn: softened {count} terrain geoms (solref=0.04)")
+
+
+def add_head_payload_randomization(cfg: ManagerBasedRlEnvCfg) -> None:
+    """Randomize the custom-build head payload (duck-1372). Shared by every task.
+
+    Mass is fixed per env for the whole run (like the trunk mass DR); the CoM
+    gets a fresh, non-accumulating offset every reset.
+    """
+    if not ENABLE_HEAD_PAYLOAD_RANDOMIZATION or HEAD_PAYLOAD_MASS <= 0.0:
+        return
+    lo, hi = (m / HEAD_PAYLOAD_MASS for m in HEAD_PAYLOAD_MASS_RANGE)
+    cfg.events["randomize_head_payload_mass"] = EventTermCfg(
+        func=dr.pseudo_inertia,
+        mode="startup",
+        params={
+            "asset_cfg": SceneEntityCfg("robot", body_names=(HEAD_PAYLOAD_BODY,)),
+            "alpha_range": (math.log(lo) / 2.0, math.log(hi) / 2.0),
+        },
+    )
+    cfg.events["randomize_head_payload_com"] = EventTermCfg(
+        func=dr.body_ipos,
+        mode="reset",
+        params={
+            "asset_cfg": SceneEntityCfg("robot", body_names=(HEAD_PAYLOAD_BODY,)),
+            "operation": "add",
+            "ranges": HEAD_PAYLOAD_COM_RANGES,
+        },
+    )
 
 
 def make_microduck_velocity_env_cfg(
@@ -432,6 +476,8 @@ def make_microduck_velocity_env_cfg(
                 "ranges": (-HEAD_COM_RANDOMIZATION_RANGE, HEAD_COM_RANDOMIZATION_RANGE),
             },
         )
+
+    add_head_payload_randomization(cfg)
 
     if ENABLE_KP_RANDOMIZATION or ENABLE_KD_RANDOMIZATION:
         # Randomize motor PD gains

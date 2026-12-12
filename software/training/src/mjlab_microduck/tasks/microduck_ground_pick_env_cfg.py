@@ -87,6 +87,7 @@ from mjlab.utils.noise import UniformNoiseCfg as Unoise
 from mjlab_microduck.robot.microduck_constants import MICRODUCK_GROUND_PICK_ROBOT_CFG
 from mjlab_microduck.tasks import mdp as microduck_mdp
 from mjlab_microduck.tasks.microduck_velocity_env_cfg import (
+    add_head_payload_randomization,
     MICRODUCK_ROUGH_TERRAINS_CFG,
     HEAD_BODY_NAMES,
 )
@@ -540,6 +541,8 @@ def make_microduck_ground_pick_env_cfg(play: bool = False, rough: bool = False) 
                 "ranges": (-HEAD_COM_RANDOMIZATION_RANGE, HEAD_COM_RANDOMIZATION_RANGE),
             },
         )
+
+    add_head_payload_randomization(cfg)
 
     if ENABLE_KP_RANDOMIZATION or ENABLE_KD_RANDOMIZATION:
         # Dormant (KP/KD off, like velocity). NOTE: randomize_delayed_actuator_gains

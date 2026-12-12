@@ -1,0 +1,4 @@
+# Run outputs stay local; only the launcher and its README are tracked.
+*.log
+status.txt
+archive/

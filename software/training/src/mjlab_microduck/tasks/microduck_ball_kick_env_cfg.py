@@ -31,6 +31,7 @@ Task reward mass ~10 ≈ velocity's ~11, so the shared regularizer weights act
 at the same relative strength.
 """
 
+import dataclasses
 import math
 from copy import deepcopy
 
@@ -125,7 +126,10 @@ from mjlab_microduck.robot.microduck_constants import (
     MICRODUCK_STANDUP_ROBOT_CFG,
 )
 from mjlab_microduck.tasks import mdp as microduck_mdp
-from mjlab_microduck.tasks.microduck_velocity_env_cfg import HEAD_BODY_NAMES
+from mjlab_microduck.tasks.microduck_velocity_env_cfg import (
+    HEAD_BODY_NAMES,
+    add_head_payload_randomization,
+)
 from mjlab_microduck.tasks.symmetry import PpoWithSymmetryCfg, SYMMETRY_CFG
 
 
@@ -500,6 +504,8 @@ def make_microduck_ball_kick_env_cfg(
             },
         )
 
+    add_head_payload_randomization(cfg)
+
     if ENABLE_ARMATURE_RANDOMIZATION:
         cfg.events["randomize_armature"] = EventTermCfg(
             func=dr.joint_armature,
@@ -658,4 +664,12 @@ MicroduckBallKickRlCfg = RslRlOnPolicyRunnerCfg(
     save_interval=250,
     num_steps_per_env=24,
     max_iterations=10_000,
+)
+
+# Left-foot twin of the run cfg (the KICK_FOOT flag only names the default task),
+# so the left-kick task logs to its own experiment directory.
+MicroduckBallKickLeftRlCfg = dataclasses.replace(
+    MicroduckBallKickRlCfg,
+    experiment_name="ball_kick_left",
+    run_name="ball_kick_left",
 )

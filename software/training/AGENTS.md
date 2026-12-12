@@ -38,6 +38,8 @@ Never launch a long run without one.
 - `src/mjlab_microduck/actuator/friction_dr_bam.py` — BAM actuator + friction DR + backlash encoder.
 - `scripts/` — export, infer, sim2real comparison, wandb helpers.
 - `tests/` — cfg-invariant and mdp-function regression tests (CPU, no GPU needed).
+- `retrain/` — duck-1372 (heavier-head build) retrain launcher + README; head
+  payload model/DR is `HEAD_PAYLOAD_*` / `add_head_payload_randomization`.
 
 ## Invariants — do not break these
 

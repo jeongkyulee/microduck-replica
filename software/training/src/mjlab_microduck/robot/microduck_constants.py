@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 import mujoco
+import numpy as np
 from mjlab.actuator import XmlActuatorCfg
 from mjlab_microduck.actuator import (
     BacklashEncoderBamActuatorCfg,
@@ -36,22 +37,83 @@ assert MICRODUCK_WALK_BACKLASH_XML.exists(), f"XML not found: {MICRODUCK_WALK_BA
 assert MICRODUCK_ALLCOLLISIONS_ROLLERS_BACKLASH_XML.exists(), f"XML not found: {MICRODUCK_ALLCOLLISIONS_ROLLERS_BACKLASH_XML}"
 
 
+# ---------------------------------------------------------------------------
+# Custom build (duck-1372, 2026-12-12): extra mass at the front of the head.
+# The built duck weighs 840 g vs 737 g for this sim model. The head shell is
+# 7 mm taller (shell only, joints unchanged) and the extra head mass sits at
+# its front, near the camera. The owner estimates that front mass at 50-80 g;
+# the remaining ~40 g is not modelled (spread out, covered by the mass DR).
+# Modelled as a geom-less point mass welded to the head body. The payload frame
+# is aligned with the world axes at HOME (x forward, y left, z up), so the
+# payload DR (add_head_payload_randomization in microduck_velocity_env_cfg.py)
+# can use per-axis CoM ranges.
+# Set HEAD_PAYLOAD_MASS = 0.0 to get the stock model back.
+HEAD_PAYLOAD_MASS = 0.065  # kg, nominal front-of-head (camera) extra mass; DR spans 50-80 g
+# World position at HOME (m). For reference at HOME: head (jaw_soft) CoM
+# ≈ (0.008, 0.001, 0.229), head_camera site ≈ (0.049, 0.000, 0.239).
+HEAD_PAYLOAD_WORLD_POS = (0.040, 0.0, 0.236)  # front of the head, near the camera
+HEAD_PAYLOAD_BODY = "head_payload"
+_HEAD_BODY_CANDIDATES = ("jaw_soft", "bottom_head_shell")
+_HOME_HEAD_JOINTS = {"neck_pitch": 0.3491, "head_pitch": 0.3491}  # matches HOME_FRAME
+
+
+def _add_head_payload(spec: mujoco.MjSpec) -> mujoco.MjSpec:
+    """Weld HEAD_PAYLOAD_MASS to the head body at HEAD_PAYLOAD_WORLD_POS (HOME pose)."""
+    if HEAD_PAYLOAD_MASS <= 0.0:
+        return spec
+    model = spec.copy().compile()
+    data = mujoco.MjData(model)
+    for j in range(model.njnt):
+        name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, j) or ""
+        if name.startswith("passive_"):
+            continue
+        for key, value in _HOME_HEAD_JOINTS.items():
+            if key in name:
+                data.qpos[model.jnt_qposadr[j]] = value
+    mujoco.mj_forward(model, data)
+
+    head_name = next(
+        (n for n in _HEAD_BODY_CANDIDATES
+         if mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, n) >= 0),
+        None,
+    )
+    if head_name is None:
+        raise ValueError(f"head body not found (tried {_HEAD_BODY_CANDIDATES})")
+    bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, head_name)
+    rot = data.xmat[bid].reshape(3, 3)
+    local_pos = rot.T @ (np.asarray(HEAD_PAYLOAD_WORLD_POS) - data.xpos[bid])
+    local_quat = np.zeros(4)
+    mujoco.mju_negQuat(local_quat, data.xquat[bid])  # payload axes = world axes at HOME
+
+    body = spec.body(head_name).add_body(name=HEAD_PAYLOAD_BODY, pos=local_pos, quat=local_quat)
+    body.mass = HEAD_PAYLOAD_MASS
+    body.ipos = [0.0, 0.0, 0.0]
+    moment = 0.4 * HEAD_PAYLOAD_MASS * 0.015**2  # solid sphere, r = 15 mm
+    body.inertia = [moment, moment, moment]
+    body.explicitinertial = True
+    return spec
+
+
+def _load(path: Path) -> mujoco.MjSpec:
+    return _add_head_payload(mujoco.MjSpec.from_file(str(path)))
+
+
 def get_walk_spec() -> mujoco.MjSpec:
-    return mujoco.MjSpec.from_file(str(MICRODUCK_WALK_XML))
+    return _load(MICRODUCK_WALK_XML)
 
 
 def get_standup_spec() -> mujoco.MjSpec:
-    return mujoco.MjSpec.from_file(str(MICRODUCK_ALLCOLLISIONS_XML))
+    return _load(MICRODUCK_ALLCOLLISIONS_XML)
 
 
 def get_ground_pick_spec() -> mujoco.MjSpec:
-    return mujoco.MjSpec.from_file(str(MICRODUCK_ALLCOLLISIONS_XML))
+    return _load(MICRODUCK_ALLCOLLISIONS_XML)
 
 
 def get_walk_rollers_spec() -> mujoco.MjSpec:
     # NOTE: was loading robot_allcollisions.xml (no wheels) — the roller env
     # silently ran on the wheel-less standup model.
-    return mujoco.MjSpec.from_file(str(MICRODUCK_ALLCOLLISIONS_ROLLERS_XML))
+    return _load(MICRODUCK_ALLCOLLISIONS_ROLLERS_XML)
 
 
 def get_ball_spec() -> mujoco.MjSpec:
@@ -59,15 +121,15 @@ def get_ball_spec() -> mujoco.MjSpec:
 
 
 def get_backlash_spec() -> mujoco.MjSpec:
-    return mujoco.MjSpec.from_file(str(MICRODUCK_ALLCOLLISIONS_BACKLASH_XML))
+    return _load(MICRODUCK_ALLCOLLISIONS_BACKLASH_XML)
 
 
 def get_walk_backlash_spec() -> mujoco.MjSpec:
-    return mujoco.MjSpec.from_file(str(MICRODUCK_WALK_BACKLASH_XML))
+    return _load(MICRODUCK_WALK_BACKLASH_XML)
 
 
 def get_rollers_backlash_spec() -> mujoco.MjSpec:
-    return mujoco.MjSpec.from_file(str(MICRODUCK_ALLCOLLISIONS_ROLLERS_BACKLASH_XML))
+    return _load(MICRODUCK_ALLCOLLISIONS_ROLLERS_BACKLASH_XML)
 
 
 HOME_FRAME = EntityCfg.InitialStateCfg(
