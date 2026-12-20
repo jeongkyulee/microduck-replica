@@ -119,6 +119,22 @@ if TYPE_CHECKING:
 
 _DEFAULT_ASSET_CFG = SceneEntityCfg("robot")
 
+TRUNK_GROUND_SENSOR = "trunk_ground"
+
+
+def _trunk_height(env, asset) -> torch.Tensor:
+    """Trunk z above the ground UNDER the trunk (walk v9 slopes).
+
+    With the ``trunk_ground`` ray sensor in the scene (world-aligned downward ray
+    from the trunk, terrain geoms only), height is measured against the local
+    terrain, so walking down a slope is not read as "sinking". Without the
+    sensor (every pre-v9 task) it is the old ``z - env_origin_z`` — unchanged.
+    """
+    sensors = env.scene.sensors
+    if TRUNK_GROUND_SENSOR in sensors and asset is env.scene.entities.get("robot"):
+        return sensors[TRUNK_GROUND_SENSOR].data.heights[:, 0]
+    return asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2]
+
 # Name patterns matching the 4 neck/head actuated joints. Used by head_pose
 # tracking reward and by UniformPoseCommand asset hookups.
 _NECK_JOINT_PATTERNS = [r".*neck_pitch.*", r".*head_pitch.*", r".*head_yaw.*", r".*head_roll.*"]
@@ -516,7 +532,7 @@ def _fallen_mask(
     recovery rewards so they only steer while actually fallen and contribute
     exactly zero during clean walking (no walk tax / bounce farming)."""
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     quat = asset.data.root_link_quat_w
     # cos(tilt) = R22 = 1 - 2(qx² + qy²)
@@ -590,7 +606,7 @@ def height_progress(
     """
     asset: Entity = env.scene[asset_cfg.name]
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     pot = torch.clamp(z, max=ceiling)
     if not hasattr(env, "_height_potential_prev"):
@@ -626,7 +642,7 @@ def fallen_state_penalty(
     if release_tilt_below_deg is None:
         return fallen.float()
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     quat = asset.data.root_link_quat_w
     cos_tilt = 1.0 - 2.0 * (quat[:, 1] ** 2 + quat[:, 2] ** 2)
@@ -660,7 +676,7 @@ def recovery_success(
     """
     asset: Entity = env.scene[asset_cfg.name]
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     quat = asset.data.root_link_quat_w
     cos_tilt = 1.0 - 2.0 * (quat[:, 1] ** 2 + quat[:, 2] ** 2)
@@ -754,7 +770,7 @@ def upright_gaussian_at_height(
     tilt_sq = 2.0 * (qx * qx + qy * qy)
     upright_g = torch.exp(-tilt_sq / (std * std))
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     t = torch.clamp((z - height_low) / max(height_high - height_low, 1e-6), 0.0, 1.0)
     smooth = t * t * (3.0 - 2.0 * t)
@@ -791,7 +807,7 @@ def body_ang_vel_at_height(
     ang_vel = asset.data.body_link_ang_vel_w[:, asset_cfg.body_ids, :].squeeze(1)
     cost = torch.sum(torch.square(ang_vel[:, :2]), dim=1)
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     t = torch.clamp((z - height_low) / max(height_high - height_low, 1e-6), 0.0, 1.0)
     gate = t * t * (3.0 - 2.0 * t)
@@ -832,7 +848,7 @@ def standing_composite_score(
     asset = env.scene[asset_cfg.name]
 
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     height_score = torch.exp(-((z - target_height) / height_std) ** 2)
 
@@ -876,7 +892,7 @@ def standing_success_bonus(
     asset = env.scene[asset_cfg.name]
 
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     height_ok = (z - target_height).abs() <= height_tol
 
@@ -922,7 +938,7 @@ def com_upward_velocity(
     asset: Entity = env.scene[asset_cfg.name]
     # nan_to_num: MuJoCo can produce NaN on contact instability; treat as z=0
     com_z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     vz = torch.nan_to_num(asset.data.root_link_lin_vel_w[:, 2], nan=0.0)
     below_target = (com_z < max_height).float()
@@ -1156,7 +1172,7 @@ def com_height_target(
     # nan_to_num: MuJoCo can produce NaN on contact instability; treat as z=0
     # so the penalty is finite (small, since 0 is near the target range).
     com_height = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
 
     # Reward when in range, penalty when outside
@@ -1247,7 +1263,7 @@ def crouch_glide_height_by_phase(
     """
     asset: Entity = env.scene[asset_cfg.name]
     com_height = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     cmd = env.command_manager.get_command(command_name)
     return crouch_glide_reward_from_values(
@@ -2052,7 +2068,7 @@ def phase_height_track(
     target_z = (stand_z + sit_z) * 0.5 - (stand_z - sit_z) * 0.5 * sin_phase
     asset = env.scene[asset_cfg.name]
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     return torch.exp(-((z - target_z) / std) ** 2)
 
@@ -2200,7 +2216,7 @@ def interpolated_height_l1_penalty(
 
     asset = env.scene[asset_cfg.name]
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     return -torch.abs(z - target_z)
 
@@ -2226,7 +2242,7 @@ def interpolated_height_target(
 
     asset = env.scene[asset_cfg.name]
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     return torch.exp(-((z - target_z) / std) ** 2)
 
@@ -2375,7 +2391,7 @@ def multistage_height_target(
     target_z = _multistage_target_height(env, waypoints)
     asset = env.scene[asset_cfg.name]
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     return torch.exp(-((z - target_z) / std) ** 2)
 
@@ -2389,7 +2405,7 @@ def multistage_height_l1_penalty(
     target_z = _multistage_target_height(env, waypoints)
     asset = env.scene[asset_cfg.name]
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     return -torch.abs(z - target_z)
 
@@ -2447,7 +2463,7 @@ def height_target_gaussian(
     """Gaussian on trunk z against a single fixed target."""
     asset = env.scene[asset_cfg.name]
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     return torch.exp(-((z - target_height) / std) ** 2)
 
@@ -2460,7 +2476,7 @@ def height_l1_penalty(
     """L1 companion to ``height_target_gaussian``."""
     asset = env.scene[asset_cfg.name]
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     return -torch.abs(z - target_height)
 
@@ -2534,7 +2550,7 @@ def seated_stillness(
     asset = env.scene[asset_cfg.name]
     v = torch.nan_to_num(asset.data.root_link_lin_vel_w, nan=0.0).norm(dim=-1)
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     t = torch.clamp((height_zero - z) / max(height_zero - height_full, 1e-6), 0.0, 1.0)
     z_gate = t * t * (3.0 - 2.0 * t)
@@ -2568,7 +2584,7 @@ def upright_while_tall(
     qy = quat[:, 2]
     upright = 1.0 - 2.0 * (qx * qx + qy * qy)
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     t = torch.clamp((z - height_low) / max(height_high - height_low, 1e-6), 0.0, 1.0)
     smooth = t * t * (3.0 - 2.0 * t)
@@ -4393,7 +4409,8 @@ def set_random_crouch_state(
     z = z_stand + lam * (z_deep - z_stand) \
         + torch.rand(num, device=env.device) * 0.01
 
-    env.sim.data.qpos[env_ids, 2] = z
+    # + tile origin z (was world-absolute: crouch spawns on raised tiles started inside the terrain)
+    env.sim.data.qpos[env_ids, 2] = z + env.scene.terrain.env_origins[env_ids, 2]
     env.sim.data.qpos[env_ids, 3:7] = quat
     env.sim.data.qpos[env_ids, 7:] = joints
     env.sim.data.qvel[env_ids, :] = 0.0
@@ -4446,7 +4463,8 @@ def maybe_set_random_prone_orientation(
         )
         # Override z so the prone body has head/neck clearance when settling.
         z = torch.rand(len(selected), device=env.device) * (prone_z_max - prone_z_min) + prone_z_min
-        env.sim.data.qpos[selected, 2] = z
+        # + tile origin z (was world-absolute: prone spawns on raised stair/pyramid tiles started inside the terrain)
+        env.sim.data.qpos[selected, 2] = z + env.scene.terrain.env_origins[selected, 2]
     if len(crouch_selected) > 0:
         set_random_crouch_state(env, crouch_selected, asset_cfg=asset_cfg)
 
@@ -5126,6 +5144,24 @@ def zero_command_padding(
     return torch.zeros(env.num_envs, dim, device=env.device)
 
 
+def _head_cmd_offset(env, cmd_offset, cmd_offset_walk, walk_vx_full, dtype):
+    """Zero-head-command target offset (4 rad deltas from HOME), shape (4,) or (N, 4).
+
+    With ``cmd_offset_walk`` (2026-12-16, user: "head forward while walking, up when
+    standing") the offset blends from ``cmd_offset`` (standing) to ``cmd_offset_walk``
+    as the FORWARD twist command goes 0 -> ``walk_vx_full`` m/s. Backward / sideways /
+    turning keep the standing offset.
+    """
+    stand = torch.tensor(cmd_offset, device=env.device, dtype=dtype)
+    if cmd_offset_walk is None:
+        return stand
+    walk = torch.tensor(cmd_offset_walk, device=env.device, dtype=dtype)
+    vx = env.command_manager.get_command("twist")[:, 0]
+    b = (vx / walk_vx_full).clamp(0.0, 1.0).to(dtype).unsqueeze(1)
+    return stand + b * (walk - stand)
+
+
+
 def head_pose_tracking(
     env: ManagerBasedRlEnv,
     command_name: str = "head_pose",
@@ -5133,8 +5169,14 @@ def head_pose_tracking(
     fine_std: float | None = None,
     fine_weight: float = 0.5,
     asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+    cmd_offset: tuple[float, float, float, float] | None = None,
+    cmd_offset_walk: tuple[float, float, float, float] | None = None,
+    walk_vx_full: float = 0.15,
 ) -> torch.Tensor:
     """Per-joint Gaussian reward for matching commanded neck/head deltas.
+
+    ``cmd_offset`` (optional, 4 rad deltas): the target becomes cmd + offset, so
+    a zero command means "HOME + offset" (2026-12-15 low-head posture).
 
     Mean over the 4 neck/head joints of exp(-(err/std)^2). Result is (N,) in
     [0, 1]. Mean form (vs sum-of-squares) keeps gradient alive when only one
@@ -5185,6 +5227,8 @@ def head_pose_tracking(
     )
     actual = measured - asset.data.default_joint_pos[:, neck_ids]
     err = actual - cmd
+    if cmd_offset is not None:
+        err = err - _head_cmd_offset(env, cmd_offset, cmd_offset_walk, walk_vx_full, err.dtype)
     per_joint = torch.exp(-(err / std) ** 2)
     if fine_std is not None:
         per_joint = (1.0 - fine_weight) * per_joint + fine_weight * torch.exp(
@@ -5236,8 +5280,13 @@ def head_pose_bias_penalty(
     gate_tilt_full_deg: float = 20.0,
     gate_tilt_zero_deg: float = 45.0,
     asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+    cmd_offset: tuple[float, float, float, float] | None = None,
+    cmd_offset_walk: tuple[float, float, float, float] | None = None,
+    walk_vx_full: float = 0.15,
 ) -> torch.Tensor:
     """Penalize the time-averaged (DC) neck/head tracking error: -mean(|EMA(err)|).
+
+    ``cmd_offset``: same meaning as in head_pose_tracking.
 
     Companion to ``head_pose_tracking``, which scores the INSTANTANEOUS error.
     Why a separate DC term instead of just tightening that Gaussian's std:
@@ -5280,10 +5329,12 @@ def head_pose_bias_penalty(
         + joint_pos[:, env._head_pose_bl_ids] * env._head_pose_bl_mask
     )
     err = (measured - asset.data.default_joint_pos[:, neck_ids]) - cmd
+    if cmd_offset is not None:
+        err = err - _head_cmd_offset(env, cmd_offset, cmd_offset_walk, walk_vx_full, err.dtype)
 
     if gate_height_low is not None:
         z = torch.nan_to_num(
-            asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2],
+            _trunk_height(env, asset),
             nan=0.0,
         )
         t = torch.clamp(
@@ -6377,7 +6428,7 @@ def _posture_height(
     target_z = stand_z + blend * (sit_z - stand_z)
     asset = env.scene["robot"]
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     return target_z, z
 
@@ -6570,7 +6621,7 @@ def posture_rise_bootstrap(
     asset = env.scene[asset_cfg.name]
     sit = env.command_manager.get_command(command_name)[:, 0]
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     vz = torch.nan_to_num(asset.data.root_link_lin_vel_w[:, 2], nan=0.0)
     return torch.clamp(vz, min=0.0, max=max_vz) * (z < max_height).float() * (1.0 - sit)
@@ -7046,10 +7097,39 @@ def roulade_height_after_roll(
     asset: Entity = env.scene[asset_cfg.name]
     _update_roulade_accum(env, asset)
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     g = torch.exp(-((z - target_height) / std) ** 2)
     return g * _roulade_completion_gate(env, gate_lo, gate_hi, require_head=True)
+
+
+def roulade_neck_pose_after_roll(
+    env: ManagerBasedRlEnv,
+    joint_indices: list,
+    std: float = 0.3,
+    gate_lo: float = math.radians(260.0),
+    gate_hi: float = math.radians(330.0),
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """Neck back at HOME after the roll, in [0, 1] × completion gate.
+
+    The landing composite scores LEG joints only, so the neck was free after
+    landing. With the duck-1372 front-of-head payload the fine-tune learned to
+    park the head turned ~139° backwards (head_yaw 2.42 rad) as a
+    counterweight. Per joint: half linear (gradient from any angle, incl. a
+    head turned all the way round) + half Gaussian (sharp near HOME). Gated
+    like the other landing terms, so it never opposes the tuck during the roll.
+    """
+    asset: Entity = env.scene[asset_cfg.name]
+    _update_roulade_accum(env, asset)
+    err = (
+        _servo_joint_pos(env, asset)[:, joint_indices]
+        - _servo_default_joint_pos(env, asset)[:, joint_indices]
+    ).abs()
+    linear = 1.0 - torch.clamp(err / math.pi, max=1.0)
+    gauss = torch.exp(-((err / std) ** 2))
+    score = torch.nan_to_num(0.5 * (linear + gauss).mean(dim=-1), nan=0.0)
+    return score * _roulade_completion_gate(env, gate_lo, gate_hi, require_head=True)
 
 
 def roulade_landing_sharp(
@@ -7075,7 +7155,7 @@ def roulade_landing_sharp(
     tilt_sq = 2.0 * (quat[:, 1].pow(2) + quat[:, 2].pow(2))
     upright_g = torch.exp(-tilt_sq / (upright_std * upright_std))
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     height_g = torch.exp(-((z - target_height) / height_std) ** 2)
     gate = _roulade_completion_gate(env, gate_lo, gate_hi, require_head=True)
@@ -7103,7 +7183,7 @@ def roulade_stand_tax(
     asset: Entity = env.scene[asset_cfg.name]
     _update_roulade_accum(env, asset)
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     shortfall = torch.clamp(target_height - z, min=0.0)
     return -shortfall * _roulade_completion_gate(env, gate_lo, gate_hi, require_head=True)
@@ -7127,7 +7207,7 @@ def roulade_rise_velocity(
     asset: Entity = env.scene[asset_cfg.name]
     _update_roulade_accum(env, asset)
     z = torch.nan_to_num(
-        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2], nan=0.0
+        _trunk_height(env, asset), nan=0.0
     )
     vz = torch.nan_to_num(asset.data.root_link_lin_vel_w[:, 2], nan=0.0)
     reward = torch.clamp(vz, min=0.0) * (z < max_height).float()
@@ -7424,3 +7504,595 @@ def balance_nonfoot_contact(env):
     if found is None:
         raise ValueError("Balance requires the non-foot ground contact sensor")
     return (found.reshape(env.num_envs, -1) > 0).any(dim=1)
+
+
+def trunk_height_upright_gaussian(
+    env: ManagerBasedRlEnv,
+    target: float = 0.103,
+    std: float = 0.01,
+    min_up: float = 0.9,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """exp(-((z - target)/std)^2) while upright (gravity_z < -min_up), else 0.
+
+    Low-CoM walk (2026-12-13): the heavy-head duck walked with near-straight
+    knees (trunk z ~0.118). Smooth everywhere, so it has a gradient from the old
+    stance, and gated on uprightness so fallen/recovering states earn nothing.
+    """
+    asset: Entity = env.scene[asset_cfg.name]
+    z = torch.nan_to_num(
+        _trunk_height(env, asset), nan=0.0
+    )
+    up = (asset.data.projected_gravity_b[:, 2] < -min_up).float()
+    return up * torch.exp(-torch.square((z - target) / std))
+
+
+# ── Side-roll get-up (2026-12-13) ─────────────────────────────────────────────
+# The user's recipe for getting up: lying down, turn the head to one side, kick
+# the opposite leg and let the body roll to that side, then stand. In body
+# frame the roll from back/face onto a side is a spin about trunk z, the same
+# axis as head_yaw (+ = left for both). So "roll the way the head looks" is
+# sign(head_yaw) * w_z. The leg kick is left for the policy to discover.
+
+
+def _getup_fallen(asset, tilt_deg: float) -> torch.Tensor:
+    return asset.data.projected_gravity_b[:, 2] > -math.cos(math.radians(tilt_deg))
+
+
+def _getup_jcol(env, asset, name: str) -> int:
+    key = "_jcol_" + name
+    if not hasattr(env, key):
+        setattr(env, key, list(asset.joint_names).index(name))
+    return getattr(env, key)
+
+
+def _getup_back_start(env, asset) -> torch.Tensor:
+    """True for envs whose current episode STARTED lying on the back (trunk x axis up).
+
+    Latched at the episode's first steps; safe to call from several terms per step.
+    """
+    if not hasattr(env, "_getup_on_back"):
+        env._getup_on_back = torch.zeros(env.num_envs, dtype=torch.bool, device=asset.data.root_link_quat_w.device)
+    fresh = env.episode_length_buf <= 1
+    if fresh.any():
+        q = asset.data.root_link_quat_w
+        fwd_z = 2 * (q[:, 1] * q[:, 3] - q[:, 0] * q[:, 2])
+        env._getup_on_back[fresh] = fwd_z[fresh] > 0.5
+    return env._getup_on_back
+
+
+def getup_roll_toward_head(
+    env: ManagerBasedRlEnv,
+    tilt_deg: float = 50.0,
+    yaw_std: float = 0.4,
+    max_turn_rad: float = math.pi / 2,
+    max_rate: float = 4.0,
+    back_start_only: bool = False,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """tanh(head_yaw/yaw_std) * w_z while fallen, for the first max_turn_rad of spin.
+
+    back_start_only: pay only in episodes that started on the back. In a walk task
+    a fall-roll-rise cycle otherwise out-earns walking and the gait degrades (12-14).
+
+    Rolling against the head direction costs. The spin budget (|w_z| integrated
+    while fallen, reset once upright) stops rolling over and over for reward.
+    """
+    asset: Entity = env.scene[asset_cfg.name]
+    fallen = _getup_fallen(asset, tilt_deg)
+    yaw = asset.data.joint_pos[:, _getup_jcol(env, asset, "head_yaw")]
+    wz = torch.nan_to_num(asset.data.root_link_ang_vel_b[:, 2]).clamp(-max_rate, max_rate)
+    if not hasattr(env, "_getup_spin"):
+        env._getup_spin = torch.zeros(env.num_envs, device=wz.device)
+    fresh = env.episode_length_buf <= 1
+    # Refill the budget only once truly back up (same gate as recovery_success:
+    # tilt < 25 deg and z > 0.09). Refilling on any brief tilt < tilt_deg let a
+    # 20 s walk episode farm it: half sit up, fall back, roll again (12-14).
+    z = _trunk_height(env, asset)
+    recovered = (asset.data.projected_gravity_b[:, 2] < -math.cos(math.radians(25.0))) & (z > 0.09)
+    env._getup_spin[fresh | recovered] = 0.0
+    pay = fallen & (env._getup_spin < max_turn_rad)
+    if back_start_only:
+        pay = pay & _getup_back_start(env, asset)
+    env._getup_spin += pay.float() * wz.abs() * env.step_dt
+    return pay.float() * torch.tanh(yaw / yaw_std) * wz
+
+
+def getup_head_turn(
+    env: ManagerBasedRlEnv,
+    tilt_deg: float = 50.0,
+    cap_rad: float = 1.2,
+    back_start_only: bool = False,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """While fallen: |head_yaw| / cap (capped at 1), the head as a side counterweight."""
+    asset: Entity = env.scene[asset_cfg.name]
+    yaw = asset.data.joint_pos[:, _getup_jcol(env, asset, "head_yaw")]
+    m = _getup_fallen(asset, tilt_deg)
+    if back_start_only:
+        m = m & _getup_back_start(env, asset)
+    return m.float() * (yaw.abs() / cap_rad).clamp(max=1.0)
+
+
+def head_yaw_soft_limit(
+    env: ManagerBasedRlEnv,
+    limit_rad: float = 1.45,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """relu(|head_yaw| - limit). The card clamps head_yaw to ±90°, so don't learn to rely on more."""
+    asset: Entity = env.scene[asset_cfg.name]
+    yaw = asset.data.joint_pos[:, _getup_jcol(env, asset, "head_yaw")]
+    return torch.relu(yaw.abs() - limit_rad)
+
+
+def getup_back_rise_block(
+    env: ManagerBasedRlEnv,
+    sit_tilt_deg: float = 60.0,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """1 while the trunk is rising (tilt < sit_tilt_deg) before the duck has rolled.
+
+    On its back the real duck cannot sit straight up (user, 12-13), but the sim
+    can. "Rolled" latches once the duck is on its side (trunk y axis near
+    vertical) or face-down (trunk x axis pointing down), and resets each episode.
+    """
+    asset: Entity = env.scene[asset_cfg.name]
+    q = asset.data.root_link_quat_w
+    w, x, y, z = q[:, 0], q[:, 1], q[:, 2], q[:, 3]
+    fwd_z = 2 * (x * z - w * y)          # trunk x axis, world z
+    side_z = 2 * (y * z + w * x)         # trunk y axis, world z
+    if not hasattr(env, "_getup_rolled"):
+        env._getup_rolled = torch.zeros(env.num_envs, dtype=torch.bool, device=q.device)
+    env._getup_rolled[env.episode_length_buf <= 1] = False
+    # Only episodes that START on the back are blocked; walking episodes (upright,
+    # never rolled) would otherwise pay this every step.
+    on_back = _getup_back_start(env, asset)
+    env._getup_rolled |= (side_z.abs() > 0.7) | (fwd_z < -0.5)
+    rising = asset.data.projected_gravity_b[:, 2] < -math.cos(math.radians(sit_tilt_deg))
+    return (rising & on_back & ~env._getup_rolled).float()
+
+
+# ── Stand-still quality at zero command (2026-12-16, LowPose walk) ────────────
+# The walk policy kept micro-swaying / re-stepping at zero command (sim probe:
+# ~0.7 foot lift-offs/s, leg action change 0.015 rad/step) and the real duck
+# visibly trembles. Nothing in the reward asked for stillness beyond "don't
+# fall". Both terms are gated on (zero twist command AND upright): while fallen
+# they are exactly 0, so they never tax getting up and never pay lying still.
+
+_STILL_LEG_ACTION_IDS = [0, 1, 2, 3, 4, 9, 10, 11, 12, 13]
+
+
+def _zero_cmd_upright_gate(env, command_name: str, upright_cos: float) -> torch.Tensor:
+    cmd = env.command_manager.get_command(command_name)
+    speed = torch.norm(cmd[:, :2], dim=1) + torch.abs(cmd[:, 2])
+    asset: Entity = env.scene["robot"]
+    up = asset.data.projected_gravity_b[:, 2] < -upright_cos
+    return ((speed < 0.01) & up).float()
+
+
+def stand_still_composite(
+    env: ManagerBasedRlEnv,
+    command_name: str = "twist",
+    upright_cos: float = 0.906,   # 25 deg
+    ang_vel_var: float = 4.0,     # trunk angular speed^2 (rad/s)^2
+    body_vel_var: float = 0.02,   # trunk xy speed^2 (m/s)^2
+) -> torch.Tensor:
+    """Product of Gaussians on trunk sway (angular speed) and trunk drift (xy speed).
+
+    Positive, gated on zero command + upright. Joint-speed / action-change factors
+    were tried first and read exactly 0 in training: PPO's exploration noise
+    (std ~0.23 rad) alone gives sum(da^2) ~ 1 and sum(qd^2) ~ 19 on the legs, so
+    only body-level motion is a usable signal (leg jitter is already priced by
+    action_rate_l2). Variances set from the head120 walk under exploration noise
+    (medians w^2 2.1, v^2 0.008) -> scores ~0.4 now, room to improve.
+    """
+    asset: Entity = env.scene["robot"]
+    w = asset.data.root_link_ang_vel_b
+    bv = asset.data.root_link_lin_vel_w[:, :2]
+    r = torch.exp(-(w ** 2).sum(1) / ang_vel_var) * torch.exp(-(bv ** 2).sum(1) / body_vel_var)
+    return torch.nan_to_num(r, nan=0.0) * _zero_cmd_upright_gate(env, command_name, upright_cos)
+
+
+def stand_feet_lifted_cost(
+    env: ManagerBasedRlEnv,
+    sensor_name: str = "feet_ground_contact",
+    command_name: str = "twist",
+    upright_cos: float = 0.906,
+) -> torch.Tensor:
+    """Number of feet off the ground (0..2) at zero command while upright. Cost ≥ 0 → NEGATIVE weight."""
+    if sensor_name not in env.scene.sensors:
+        return torch.zeros(env.num_envs, device=env.device)
+    found = env.scene.sensors[sensor_name].data.found.reshape(env.num_envs, -1)
+    lifted = (found <= 0).float().sum(1).clamp(0.0, 2.0)
+    return lifted * _zero_cmd_upright_gate(env, command_name, upright_cos)
+
+
+def randomize_motor_strength(
+    env: ManagerBasedRlEnv,
+    env_ids: torch.Tensor,
+    kp_range: tuple[float, float],
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+):
+    """One kp scale per env per BAM actuator group, uniform in kp_range (NON-accumulating).
+
+    ``randomize_delayed_actuator_gains`` averages per-joint samples into one
+    scalar, which collapses a 0.75-1.1 range to ~0.93 +- 0.03 for 14 joints.
+    """
+    from bam.mjlab import BamActuator
+
+    if env_ids is None:
+        env_ids = torch.arange(env.num_envs, device=env.device, dtype=torch.int)
+    else:
+        env_ids = env_ids.to(env.device, dtype=torch.int)
+    asset: Entity = env.scene[asset_cfg.name]
+    for actuator in asset.actuators:
+        if not isinstance(actuator, BamActuator):
+            continue
+        kp = torch.rand(len(env_ids), 1, device=env.device) * (kp_range[1] - kp_range[0]) + kp_range[0]
+        actuator.reset_gains(env_ids)
+        actuator.set_gains(env_ids, kp_scale=kp, kd_scale=torch.ones_like(kp))
+
+
+def fallen_limit_pinning_cost(
+    env: ManagerBasedRlEnv,
+    limits: dict,
+    margin: float = 0.08,
+    tilt_deg: float = 50.0,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """Fraction of the listed joints within ``margin`` rad of a card limit, while fallen.
+
+    Cost ≥ 0 → NEGATIVE weight. On the real duck (12-16 logs) the walk lay on its back
+    with legs pinned at their limits, targets clamped every tick, and never rolled.
+    Zero while upright, so it never shapes normal walking.
+    """
+    asset: Entity = env.scene[asset_cfg.name]
+    if not hasattr(env, "_pin_cols"):
+        names = list(asset.joint_names)
+        env._pin_cols = [names.index(n) for n in limits]
+        env._pin_lo = torch.tensor([limits[n][0] for n in limits], device=env.device)
+        env._pin_hi = torch.tensor([limits[n][1] for n in limits], device=env.device)
+    q = asset.data.joint_pos[:, env._pin_cols]
+    near = ((q < env._pin_lo + margin) | (q > env._pin_hi - margin)).float().mean(1)
+    return near * _getup_fallen(asset, tilt_deg).float()
+
+
+# ── Kick balance (2026-12-16, low-pose kick) ──────────────────────────────────
+# Real duck falls right after kicking. Both terms are COSTS (≥ 0 → negative weight),
+# so lifting a foot is never paid for (no one-leg-standing farm).
+
+def kick_com_off_support_cost(
+    env: ManagerBasedRlEnv,
+    kick_foot: str,
+    sensor_name: str = "feet_ground_contact",
+    std: float = 0.03,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """While the kicking foot is off the ground: 1 - exp(-d²/std²), d = CoM-xy to support-foot-xy.
+
+    0 with both feet down, 0 with the weight right over the support foot.
+    Sensor slot order is (left, right).
+    """
+    asset: Entity = env.scene[asset_cfg.name]
+    found = env.scene.sensors[sensor_name].data.found.reshape(env.num_envs, -1)
+    k = 1 if kick_foot == "right" else 0
+    airborne = (found[:, k] <= 0).float()
+    sup = "left_foot" if kick_foot == "right" else "right_foot"
+    if not hasattr(env, "_kick_sup_site"):
+        env._kick_sup_site = list(asset.site_names).index(sup)
+    d2 = ((asset.data.root_com_pos_w[:, :2] - asset.data.site_pos_w[:, env._kick_sup_site, :2]) ** 2).sum(1)
+    return airborne * (1.0 - torch.exp(-d2 / std ** 2))
+
+
+def feet_impact_force_cost(
+    env: ManagerBasedRlEnv,
+    sensor_name: str = "feet_ground_contact",
+    threshold_n: float = 12.0,
+    scale_n: float = 10.0,
+) -> torch.Tensor:
+    """Sum over feet of relu(|F| - threshold)/scale: hard stomps/landings (~1.5x body weight)."""
+    f = env.scene.sensors[sensor_name].data.force
+    f = f.reshape(env.num_envs, -1, 3).norm(dim=-1)
+    return torch.nan_to_num(((f - threshold_n).clamp(min=0.0) / scale_n).sum(1), nan=0.0)
+
+
+# ── Straight walking + no splayed stance (2026-12-16 night, real-duck feedback) ──
+# Real duck: does not walk straight; stands with legs spread both ways. Sim confirms:
+# since the card-limit clip (stage 2), standing hip_yaw targets sit ON the card limit
+# 100 % of the time and hip_roll 65-73 % (a clipped joint ignores PPO action noise, so
+# pinning is a cheap way to look steady). Heading drift was large in every walk model
+# (track_angular_velocity std 0.71 rad/s makes 0.2 rad/s of yaw error almost free).
+
+def upright_limit_target_cost(
+    env: ManagerBasedRlEnv,
+    limits: dict,
+    margin: float = 0.08,
+    tilt_deg: float = 40.0,
+    action_name: str = "joint_pos",
+) -> torch.Tensor:
+    """Fraction of the listed joints whose position TARGET is within ``margin`` of a card
+    limit, while upright. Cost ≥ 0 → NEGATIVE weight. Complements fallen_limit_pinning_cost."""
+    asset: Entity = env.scene["robot"]
+    term = env.action_manager.get_term(action_name)
+    if not hasattr(env, "_ulim_cols"):
+        names = list(term._target_names)
+        env._ulim_cols = [names.index(n) for n in limits]
+        env._ulim_lo = torch.tensor([limits[n][0] for n in limits], device=env.device)
+        env._ulim_hi = torch.tensor([limits[n][1] for n in limits], device=env.device)
+    t = term._processed_actions[:, env._ulim_cols]
+    near = ((t < env._ulim_lo + margin) | (t > env._ulim_hi - margin)).float().mean(1)
+    return near * (~_getup_fallen(asset, tilt_deg)).float()
+
+
+def track_yaw_rate_fine(
+    env: ManagerBasedRlEnv,
+    std: float = 0.15,
+    command_name: str = "twist",
+    tilt_deg: float = 40.0,
+) -> torch.Tensor:
+    """exp(-(cmd_wz - wz)^2 / std^2) while upright: a narrow yaw-rate term so the walk
+    holds its heading (yaw only; roll/pitch wobble stays with the wide stock term)."""
+    asset: Entity = env.scene["robot"]
+    cmd = env.command_manager.get_command(command_name)
+    err = cmd[:, 2] - asset.data.root_link_ang_vel_b[:, 2]
+    return torch.exp(-(err / std) ** 2) * (~_getup_fallen(asset, tilt_deg)).float()
+
+
+def fallen_still_cost(
+    env: ManagerBasedRlEnv,
+    limits: dict,
+    std: float = 0.4,
+    tilt_deg: float = 60.0,
+) -> torch.Tensor:
+    """exp(-(mean |leg joint speed| / std)^2) while fallen. Cost ≥ 0 → NEGATIVE weight.
+
+    Real duck 12-16 22:00 log: on its back the walk policy sat at a fixed point, every joint
+    constant to 0.01 rad for 38 s (targets clamped ~2 joints/tick). User: "flail to get up".
+    Paying for stillness while fallen breaks such dead fixed points."""
+    asset: Entity = env.scene["robot"]
+    if not hasattr(env, "_still_cols"):
+        names = list(asset.joint_names)
+        env._still_cols = [names.index(n) for n in limits]
+    v = asset.data.joint_vel[:, env._still_cols].abs().mean(1)
+    return torch.exp(-(v / std) ** 2) * _getup_fallen(asset, tilt_deg).float()
+
+
+# ── Leg-driven side roll from the back (2026-12-17) ───────────────────────────
+# Real duck (walk v4, robotd diag 12-17): lying on the back it holds head_yaw at only
+# ~0.55-0.7 rad (sim policy: ~1.1) with the right knee pinned at the card limit, and
+# never rolls; in sim the same policy rolls toward the turned head and is up in 0.7 s.
+# User: "teach a side roll while lying on the back", swinging a leg up for momentum.
+# So the roll must not depend on a big head turn: pay spin about trunk z (back -> side)
+# in EITHER direction, budgeted, and cap head_yaw while fallen to what the real duck reached.
+
+
+def getup_side_roll_any(
+    env: ManagerBasedRlEnv,
+    tilt_deg: float = 50.0,
+    max_turn_rad: float = math.pi / 2,
+    max_rate: float = 4.0,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """|w_z| while fallen in back-start episodes, until max_turn_rad of spin is used.
+
+    The budget refills only once truly up (tilt < 25 deg, z > 0.09), so rocking can't farm it;
+    total pay per get-up is bounded by max_turn_rad.
+    """
+    asset: Entity = env.scene[asset_cfg.name]
+    fallen = _getup_fallen(asset, tilt_deg)
+    wz = torch.nan_to_num(asset.data.root_link_ang_vel_b[:, 2]).clamp(-max_rate, max_rate)
+    if not hasattr(env, "_getup_spin_any"):
+        env._getup_spin_any = torch.zeros(env.num_envs, device=wz.device)
+    z = _trunk_height(env, asset)
+    recovered = (asset.data.projected_gravity_b[:, 2] < -math.cos(math.radians(25.0))) & (z > 0.09)
+    env._getup_spin_any[(env.episode_length_buf <= 1) | recovered] = 0.0
+    pay = fallen & (env._getup_spin_any < max_turn_rad) & _getup_back_start(env, asset)
+    env._getup_spin_any += pay.float() * wz.abs() * env.step_dt
+    return pay.float() * wz.abs()
+
+
+def fallen_head_yaw_cap(
+    env: ManagerBasedRlEnv,
+    limit_rad: float = 0.6,
+    tilt_deg: float = 50.0,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """relu(|head_yaw| - limit) while fallen (cost, negative weight)."""
+    asset: Entity = env.scene[asset_cfg.name]
+    yaw = asset.data.joint_pos[:, _getup_jcol(env, asset, "head_yaw")]
+    return torch.relu(yaw.abs() - limit_rad) * _getup_fallen(asset, tilt_deg).float()
+
+
+# ── Light kick (2026-12-18, user: "kick just a little") ──
+def kick_foot_swing_cost(
+    env: ManagerBasedRlEnv,
+    kick_foot: str,
+    max_lift: float = 0.015,
+    max_speed: float = 0.45,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """Kicking foot lifted above ``max_lift`` (m, vs its reset height) or moving faster than
+    ``max_speed`` (m/s, xy): relu(lift-max)/0.01 + relu(speed-max)/0.2. Cost >= 0 -> NEGATIVE weight."""
+    asset: Entity = env.scene[asset_cfg.name]
+    if not hasattr(env, "_kick_swing_site"):
+        env._kick_swing_site = list(asset.site_names).index(f"{kick_foot}_foot")
+        env._kick_swing_z0 = torch.zeros(env.num_envs, device=env.device)
+    s = env._kick_swing_site
+    z = asset.data.site_pos_w[:, s, 2]
+    new = env.episode_length_buf <= 1
+    env._kick_swing_z0 = torch.where(new, z, env._kick_swing_z0)
+    lift = (z - env._kick_swing_z0 - max_lift).clamp(min=0.0) / 0.01
+    v = asset.data.site_lin_vel_w[:, s, :2].norm(dim=1) if hasattr(asset.data, "site_lin_vel_w") else torch.zeros_like(z)
+    fast = (v - max_speed).clamp(min=0.0) / 0.2
+    return torch.nan_to_num(lift + fast, nan=0.0)
+
+
+# ── Walk v6 (2026-12-18, real duck: wobbles right after getting up) ──
+def post_getup_wobble_cost(
+    env: ManagerBasedRlEnv,
+    window_s: float = 2.0,
+    fallen_tilt_deg: float = 40.0,
+    up_tilt_deg: float = 25.0,
+    up_z: float = 0.09,
+    clip: float = 2.0,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """For ``window_s`` after a recovery (fallen -> upright), trunk roll/pitch rate |w_xy| clipped
+    at ``clip`` rad/s. 0 otherwise. Cost >= 0 -> NEGATIVE weight; keep |weight|*clip below the
+    fallen tax so getting up never costs more than staying down."""
+    asset: Entity = env.scene[asset_cfg.name]
+    g = asset.data.projected_gravity_b[:, 2]
+    z = _trunk_height(env, asset)
+    fallen = g > -math.cos(math.radians(fallen_tilt_deg))
+    up = (g < -math.cos(math.radians(up_tilt_deg))) & (z > up_z)
+    if not hasattr(env, "_pgw_was_down"):
+        env._pgw_was_down = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+        env._pgw_left = torch.zeros(env.num_envs, device=env.device)
+    fresh = env.episode_length_buf <= 1
+    env._pgw_was_down[fresh] = False
+    env._pgw_left[fresh] = 0.0
+    env._pgw_was_down |= fallen
+    rose = env._pgw_was_down & up
+    env._pgw_left = torch.where(rose, torch.full_like(env._pgw_left, window_s), (env._pgw_left - env.step_dt).clamp(min=0.0))
+    env._pgw_was_down &= ~rose
+    w = asset.data.root_link_ang_vel_b[:, :2].norm(dim=1).clamp(max=clip)
+    return torch.nan_to_num((env._pgw_left > 0).float() * w, nan=0.0)
+
+
+# ── Sit-up get-up from the back (2026-12-18, user: "kick the legs and fold forward to get up") ──
+def back_start_weak_motors(
+    env: ManagerBasedRlEnv,
+    env_ids: torch.Tensor,
+    kp_range: tuple[float, float],
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+):
+    """Reset event (put AFTER random_prone_init and randomize_motor_gains): envs that start on
+    their back get kp scaled in ``kp_range`` instead, so a slow, strength-only sit-up fails
+    (real duck, 12-13: cannot sit straight up) and the rise needs leg-swing momentum."""
+    if env_ids is None or len(env_ids) == 0:
+        return
+    env_ids = env_ids.to(env.device, dtype=torch.long)
+    q = env.sim.data.qpos[env_ids, 3:7]
+    fwd_z = 2 * (q[:, 1] * q[:, 3] - q[:, 0] * q[:, 2])
+    back = env_ids[fwd_z > 0.5]
+    if len(back):
+        randomize_motor_strength(env, back, kp_range, asset_cfg)
+
+
+def back_side_roll_cost(
+    env: ManagerBasedRlEnv,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """Back-start episodes only: relu(|trunk y axis world z| - 0.5) / 0.5 (on its side) plus 1 when
+    face-down (trunk x axis down). Cost >= 0 -> NEGATIVE weight. Steers the back get-up to a
+    forward sit-up instead of the side roll."""
+    asset: Entity = env.scene[asset_cfg.name]
+    q = asset.data.root_link_quat_w
+    w, x, y, z = q[:, 0], q[:, 1], q[:, 2], q[:, 3]
+    fwd_z = 2 * (x * z - w * y)
+    side_z = 2 * (y * z + w * x)
+    on_back = _getup_back_start(env, asset)
+    c = ((side_z.abs() - 0.5).clamp(min=0.0) / 0.5) + (fwd_z < -0.5).float()
+    return torch.nan_to_num(on_back.float() * c, nan=0.0)
+
+
+# ── Real stuck lying pose (2026-12-18 SSH recording, walk v5 on the real duck) ──
+# After falling backwards the real duck rests on its back pitched ~130 deg (head low, legs up),
+# gravity_b ~ (-0.75, 0.05, 0.66), joints below, and the walk policy froze there for 30-60 s.
+# The sim rests in the same place with these joints (eval/real_lying_pose_check.py) but training
+# only ever started flat on the back (90 deg, HOME joints).
+REAL_LYING_JOINTS = {
+    "left_hip_yaw": -0.10, "left_hip_roll": 0.33, "left_hip_pitch": -0.52, "left_knee": 1.06, "left_ankle": 1.19,
+    "neck_pitch": -0.92, "head_pitch": -0.39, "head_yaw": 0.38, "head_roll": -0.31,
+    "right_hip_yaw": 0.16, "right_hip_roll": -0.23, "right_hip_pitch": 0.17, "right_knee": 0.83, "right_ankle": 0.78,
+}
+
+
+def real_lying_pose_init(
+    env: ManagerBasedRlEnv,
+    env_ids: torch.Tensor,
+    prob: float = 0.5,
+    pitch_deg: tuple[float, float] = (110.0, 145.0),
+    joint_noise: float = 0.25,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+):
+    """Reset event (after random_prone_init): of the envs that start on their back, ``prob`` instead
+    start in the real stuck state: pitched ``pitch_deg`` onto the back (random yaw), joints = the
+    recorded real lying pose + U(+-joint_noise)."""
+    if env_ids is None or len(env_ids) == 0:
+        return
+    env_ids = env_ids.to(env.device, dtype=torch.long)
+    q = env.sim.data.qpos[env_ids, 3:7]
+    fwd_z = 2 * (q[:, 1] * q[:, 3] - q[:, 0] * q[:, 2])
+    ids = env_ids[(fwd_z > 0.5) & (torch.rand(len(env_ids), device=env.device) < prob)]
+    n = len(ids)
+    if n == 0:
+        return
+    asset: Entity = env.scene[asset_cfg.name]
+    names = list(asset.joint_names)
+    th = -torch.deg2rad(torch.rand(n, device=env.device) * (pitch_deg[1] - pitch_deg[0]) + pitch_deg[0])
+    psi = torch.rand(n, device=env.device) * 2 * math.pi
+    w2, y2 = torch.cos(th / 2), torch.sin(th / 2)
+    w1, z1 = torch.cos(psi / 2), torch.sin(psi / 2)
+    env.sim.data.qpos[ids, 3:7] = torch.stack([w1 * w2, -z1 * y2, w1 * y2, z1 * w2], 1)
+    env.sim.data.qpos[ids, 2] = 0.12 + env.scene.terrain.env_origins[ids, 2]
+    env.sim.data.qvel[ids] = 0.0
+    for name, val in REAL_LYING_JOINTS.items():
+        if name in names:
+            v = val + (torch.rand(n, device=env.device) * 2 - 1) * joint_noise
+            env.sim.data.qpos[ids, 7 + names.index(name)] = v
+
+
+# ---------------------------------------------------------------------------
+# walk v9 (2026-12-18): stand / walk / get up on 5–10° slopes.
+# ---------------------------------------------------------------------------
+
+def _tilted_planes(env):
+    """(top_centers [P,3], normals [P,3]) of every tilted terrain box, cached."""
+    cache = getattr(env, "_tilt_planes_cache", None)
+    if cache is not None:
+        return cache
+    m = env.sim.mj_model
+    tb = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "terrain")
+    cs, ns = [], []
+    for g in range(m.ngeom):
+        if m.geom_bodyid[g] != tb or m.geom_type[g] != mujoco.mjtGeom.mjGEOM_BOX:
+            continue
+        q = np.asarray(m.geom_quat[g], dtype=np.float64)
+        if abs(q[0]) > 0.99999:
+            continue
+        R = np.zeros(9); mujoco.mju_quat2Mat(R, q); n = R.reshape(3, 3)[:, 2]
+        if n[2] < 0.5:
+            continue
+        cs.append(np.asarray(m.geom_pos[g]) + m.geom_size[g][2] * n + np.asarray(m.body_pos[tb])); ns.append(n)
+    if cs:
+        cache = (torch.tensor(np.array(cs), dtype=torch.float32, device=env.device),
+                 torch.tensor(np.array(ns), dtype=torch.float32, device=env.device))
+    else:
+        cache = (None, None)
+    env._tilt_planes_cache = cache
+    return cache
+
+
+def tilted_ground_spawn_lift(env, env_ids, extent: float = 0.15, margin: float = 0.005):
+    """Reset event, LAST in the list: on tilted-plane tiles, shift the spawn z by the
+    ground height at the spawn xy (reset_base adds ±xy to the tile centre) plus a
+    clearance for the body's footprint on the slope (extent·tanθ), so no spawn
+    starts inside the hill. Envs on any other tile are untouched."""
+    if env_ids is None:
+        env_ids = torch.arange(env.num_envs, device=env.device)
+    cs, ns = _tilted_planes(env)
+    if cs is None or len(env_ids) == 0:
+        return
+    o = env.scene.terrain.env_origins[env_ids]
+    d = (cs[None, :, :2] - o[:, None, :2]).norm(dim=-1)
+    dmin, idx = d.min(dim=1)
+    hit = dmin < 0.05
+    if not hit.any():
+        return
+    ids, idx, o = env_ids[hit], idx[hit], o[hit]
+    n, c = ns[idx], cs[idx]
+    xy = env.sim.data.qpos[ids, :2]
+    ground = c[:, 2] - (n[:, 0] * (xy[:, 0] - c[:, 0]) + n[:, 1] * (xy[:, 1] - c[:, 1])) / n[:, 2]
+    tan = n[:, :2].norm(dim=1) / n[:, 2]
+    env.sim.data.qpos[ids, 2] += (ground - o[:, 2]) + extent * tan + margin

@@ -1,0 +1,44 @@
+===== old logs/rsl_rl/velstand/2026-12-14_11-08-49_walk_getup3_hd1910/model_12500.pt
+RES Mjlab-VelStand-Rough-Backlash-MicroDuck-HD1910 fail=8 timeout=507 fail_frac=0.02
+RES Mjlab-VelStand-Rough-Backlash-MicroDuck-HD1910-Robust fail=39 timeout=494 fail_frac=0.07
+-- back
+RES 2026-12-14_11-08-49_walk_getup3_hd1910/model_12500.pt VIN=6.8 T=6.0s
+  up 83%  median 0.96s
+  head turned >0.5 rad while down: 96%   rolled toward head: 76%   max |head_yaw| median 0.87 rad
+  among those up: rolled toward head 89%
+-- face down
+RES 2026-12-14_11-08-49_walk_getup3_hd1910/model_12500.pt VIN=6.8 T=6.0s
+  up 71%  median 0.52s
+  head turned >0.5 rad while down: 39%   rolled toward head: 13%   max |head_yaw| median 0.67 rad
+  among those up: rolled toward head 5%
+-- side
+RES 2026-12-14_11-08-49_walk_getup3_hd1910/model_12500.pt VIN=6.8 T=6.0s
+  up 100%  median 0.74s
+  head turned >0.5 rad while down: 53%   rolled toward head: 0%   max |head_yaw| median 0.91 rad
+  among those up: rolled toward head 0%
+-- push (heavy-head task)
+  push 0.3 m/s  fall: front   0%  back   1%  left   0%  right   0%   (fell before push: 0)
+  push 0.5 m/s  fall: front   2%  back   7%  left   4%  right   7%   (fell before push: 0)
+  push 0.7 m/s  fall: front  10%  back  16%  left  12%  right  14%   (fell before push: 0)
+===== new logs/rsl_rl/velstand/2026-12-14_16-19-10_head120/model_13999.pt
+RES Mjlab-VelStand-Rough-Backlash-MicroDuck-HD1910 fail=15 timeout=501 fail_frac=0.03
+RES Mjlab-VelStand-Rough-Backlash-MicroDuck-HD1910-Robust fail=34 timeout=494 fail_frac=0.06
+-- back
+RES 2026-12-14_16-19-10_head120/model_13999.pt VIN=6.8 T=6.0s
+  up 84%  median 0.90s
+  head turned >0.5 rad while down: 99%   rolled toward head: 83%   max |head_yaw| median 0.86 rad
+  among those up: rolled toward head 97%
+-- face down
+RES 2026-12-14_16-19-10_head120/model_13999.pt VIN=6.8 T=6.0s
+  up 87%  median 0.48s
+  head turned >0.5 rad while down: 98%   rolled toward head: 12%   max |head_yaw| median 0.78 rad
+  among those up: rolled toward head 6%
+-- side
+RES 2026-12-14_16-19-10_head120/model_13999.pt VIN=6.8 T=6.0s
+  up 100%  median 0.66s
+  head turned >0.5 rad while down: 100%   rolled toward head: 48%   max |head_yaw| median 1.00 rad
+  among those up: rolled toward head 48%
+-- push (heavy-head task)
+  push 0.3 m/s  fall: front   0%  back   0%  left   0%  right   0%   (fell before push: 0)
+  push 0.5 m/s  fall: front   3%  back   3%  left   4%  right   6%   (fell before push: 1)
+  push 0.7 m/s  fall: front  16%  back  12%  left  12%  right   9%   (fell before push: 0)

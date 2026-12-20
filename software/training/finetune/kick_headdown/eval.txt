@@ -1,0 +1,6 @@
+== right logs/rsl_rl/ball_kick_right/2026-12-17_14-40-04_kick_headdown/model_16495.pt
+RES kick D=0.5s  fall 0%  (n=512)  foot lift L/R 1.6/3.6 cm
+RES kick D=1.0s  fall 0%  (n=512)  foot lift L/R 1.6/3.6 cm
+== left logs/rsl_rl/ball_kick_left/2026-12-17_16-15-46_kick_headdown/model_16495.pt
+RES kick D=0.5s  fall 0%  (n=512)  foot lift L/R 3.4/1.1 cm
+RES kick D=1.0s  fall 0%  (n=512)  foot lift L/R 3.3/1.1 cm

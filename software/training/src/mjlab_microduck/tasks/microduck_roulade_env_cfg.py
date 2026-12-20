@@ -118,6 +118,9 @@ RISE_GATE_HI    = math.radians(260.0)
 _LEG_JOINTS  = [0, 1, 2, 3, 4, 9, 10, 11, 12, 13]
 _NECK_JOINTS = [5, 6, 7, 8]
 
+# Weight of the post-landing neck-at-HOME term (0 disables it).
+ROULADE_NECK_POSE_WEIGHT = 1.5
+
 from mjlab.envs import ManagerBasedRlEnvCfg
 from mjlab.envs.mdp import dr
 from mjlab.envs.mdp.actions import JointPositionActionCfg
@@ -312,6 +315,20 @@ def make_microduck_roulade_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
             "target_height": STAND_Z,
             "height_std":    0.015,
             "upright_std":   0.3,
+            "gate_lo":       LANDING_GATE_LO,
+            "gate_hi":       LANDING_GATE_HI,
+        },
+    )
+
+    # Neck back to HOME after landing (duck-1372). The composite scores legs
+    # only; with the front-of-head payload the fine-tune parked the head
+    # turned ~139° backwards (head_yaw 2.42 rad) as a counterweight.
+    cfg.rewards["roulade_neck_pose_after_roll"] = RewardTermCfg(
+        func=microduck_mdp.roulade_neck_pose_after_roll,
+        weight=ROULADE_NECK_POSE_WEIGHT,
+        params={
+            "joint_indices": _NECK_JOINTS,
+            "std":           0.3,
             "gate_lo":       LANDING_GATE_LO,
             "gate_hi":       LANDING_GATE_HI,
         },

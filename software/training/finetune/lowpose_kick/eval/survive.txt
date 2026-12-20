@@ -1,0 +1,9 @@
+kick_right new logs/rsl_rl/ball_kick_right/2026-12-16_16-39-53_lowpose_kick/model_14996.pt
+RES Mjlab-BallKick-Flat-MicroDuck-HD1910-LowPose fail=11 timeout=3061 fail_frac=0.00
+kick_right old logs/rsl_rl/ball_kick_right/2026-12-14_14-35-40_kick_robust_hd1910/model_13497.pt
+RES Mjlab-BallKick-Flat-MicroDuck-HD1910-LowPose fail=1045 timeout=2676 fail_frac=0.28
+kick_left new logs/rsl_rl/ball_kick_left/2026-12-16_16-52-19_lowpose_kick/model_14996.pt
+RES Mjlab-BallKickLeft-Flat-Backlash-MicroDuck-HD1910-LowPose fail=22 timeout=3051 fail_frac=0.01
+kick_left old logs/rsl_rl/ball_kick_left/2026-12-14_15-32-20_kick_robust_hd1910/model_13497.pt
+RES Mjlab-BallKickLeft-Flat-Backlash-MicroDuck-HD1910-LowPose fail=233 timeout=2903 fail_frac=0.07
+DONE

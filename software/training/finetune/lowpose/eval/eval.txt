@@ -1,0 +1,67 @@
+######## logs/rsl_rl/velstand/2026-12-14_16-19-10_head120/model_13999.pt
+RES 2026-12-14_16-19-10_head120/model_13999.pt
+  action change/step  legs 0.0163 rad  head 0.0103 rad
+  joint speed         legs 0.093 rad/s  head 0.054 rad/s
+  trunk ang speed     0.235 rad/s
+  foot lift-offs      1.25 /s per robot
+  leg action rms      0.0744 rad, peak freq 1.8 Hz
+RES 2026-12-14_16-19-10_head120 trunk_z mean 0.1188 p10 0.1149 p90 0.1238  knee -0.003  hip_pitch -0.013
+  joints L hip/knee/ankle R hip/knee/ankle: -0.429 +0.047 +0.401 +0.403 -0.052 -0.404  tilt_deg mean 4.8
+RES 2026-12-14_16-19-10_head120/model_13999.pt VIN=train KP=1 REAL=n FILT=0 T=6.0s
+  up 84%  median 0.96s
+  head turned >0.5 rad while down: 97%   rolled toward head: 82%   max |head_yaw| median 0.83 rad
+  among those up: rolled toward head 96%
+RES 2026-12-14_16-19-10_head120/model_13999.pt VIN=train KP=1 REAL=y FILT=0 T=6.0s
+  up 77%  median 1.16s
+  head turned >0.5 rad while down: 96%   rolled toward head: 76%   max |head_yaw| median 0.86 rad
+  targets outside card limits: 8.8% of joint-steps
+  among those up: rolled toward head 96%
+RES 2026-12-14_16-19-10_head120/model_13999.pt VIN=6.0 KP=0.75 REAL=y FILT=0 T=6.0s
+  up 78%  median 1.66s
+  head turned >0.5 rad while down: 98%   rolled toward head: 75%   max |head_yaw| median 0.72 rad
+  targets outside card limits: 12.3% of joint-steps
+  among those up: rolled toward head 93%
+RES 2026-12-14_16-19-10_head120/model_13999.pt VIN=train KP=1 REAL=y FILT=0 T=6.0s
+  up 83%  median 0.54s
+  head turned >0.5 rad while down: 97%   rolled toward head: 13%   max |head_yaw| median 0.79 rad
+  targets outside card limits: 6.0% of joint-steps
+  among those up: rolled toward head 7%
+RES 2026-12-14_16-19-10_head120
+  push 0.3 m/s  fall: front   0%  back   0%  left   2%  right   1%   (fell before push: 0)
+  push 0.5 m/s  fall: front   5%  back   6%  left   3%  right   6%   (fell before push: 0)
+  push 0.7 m/s  fall: front  18%  back  15%  left  18%  right  16%   (fell before push: 0)
+  push 0.9 m/s  fall: front  55%  back  53%  left  57%  right  49%   (fell before push: 0)
+######## logs/rsl_rl/velstand/2026-12-16_13-00-11_lowpose_steady/model_15998.pt
+RES 2026-12-16_13-00-11_lowpose_steady/model_15998.pt
+  action change/step  legs 0.0108 rad  head 0.0079 rad
+  joint speed         legs 0.004 rad/s  head 0.001 rad/s
+  trunk ang speed     0.034 rad/s
+  foot lift-offs      1.05 /s per robot
+  leg action rms      0.0137 rad, peak freq 24.2 Hz
+RES 2026-12-16_13-00-11_lowpose_steady trunk_z mean 0.1095 p10 0.1068 p90 0.1142  knee 0.012  hip_pitch 0.006
+  joints L hip/knee/ankle R hip/knee/ankle: -0.210 +0.345 +0.468 +0.221 -0.321 -0.447  tilt_deg mean 4.4
+RES 2026-12-16_13-00-11_lowpose_steady/model_15998.pt VIN=train KP=1 REAL=n FILT=0 T=6.0s
+  up 80%  median 0.70s
+  head turned >0.5 rad while down: 88%   rolled toward head: 78%   max |head_yaw| median 1.02 rad
+  among those up: rolled toward head 95%
+RES 2026-12-16_13-00-11_lowpose_steady/model_15998.pt VIN=train KP=1 REAL=y FILT=0 T=6.0s
+  up 84%  median 0.72s
+  head turned >0.5 rad while down: 96%   rolled toward head: 82%   max |head_yaw| median 1.05 rad
+  targets outside card limits: 6.7% of joint-steps
+  among those up: rolled toward head 96%
+RES 2026-12-16_13-00-11_lowpose_steady/model_15998.pt VIN=6.0 KP=0.75 REAL=y FILT=0 T=6.0s
+  up 76%  median 0.98s
+  head turned >0.5 rad while down: 91%   rolled toward head: 73%   max |head_yaw| median nan rad
+  targets outside card limits: 10.3% of joint-steps
+  among those up: rolled toward head 92%
+RES 2026-12-16_13-00-11_lowpose_steady/model_15998.pt VIN=train KP=1 REAL=y FILT=0 T=6.0s
+  up 84%  median 0.38s
+  head turned >0.5 rad while down: 26%   rolled toward head: 13%   max |head_yaw| median nan rad
+  targets outside card limits: 5.9% of joint-steps
+  among those up: rolled toward head 6%
+RES 2026-12-16_13-00-11_lowpose_steady
+  push 0.3 m/s  fall: front   0%  back   0%  left   0%  right   0%   (fell before push: 0)
+  push 0.5 m/s  fall: front   2%  back   3%  left   2%  right   1%   (fell before push: 0)
+  push 0.7 m/s  fall: front   8%  back  12%  left  13%  right   6%   (fell before push: 0)
+  push 0.9 m/s  fall: front  45%  back  50%  left  41%  right  49%   (fell before push: 0)
+DONE

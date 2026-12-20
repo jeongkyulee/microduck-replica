@@ -1,0 +1,10 @@
+RES  8.0deg  stand, face uphill   fall  72%  slide median 72.5 cm, p90 137.5 cm over 8s
+RES  8.0deg  stand, face across   fall  59%  slide median 69.1 cm, p90 107.8 cm over 8s
+RES  8.0deg  walk uphill          fall  60%  got -0.050 m/s (cmd +0.20)
+RES  8.0deg  walk downhill        fall  77%  got +0.186 m/s (cmd +0.20)
+RES  8.0deg  walk across          fall  78%  got +0.012 m/s (cmd +0.20)
+RES 10.0deg  stand, face uphill   fall  95%  slide median 107.6 cm, p90 157.3 cm over 8s
+RES 10.0deg  stand, face across   fall  91%  slide median 64.3 cm, p90 90.5 cm over 8s
+RES 10.0deg  walk uphill          fall  86%  got -0.074 m/s (cmd +0.20)
+RES 10.0deg  walk downhill        fall  91%  got +0.143 m/s (cmd +0.20)
+RES 10.0deg  walk across          fall  92%  got -0.005 m/s (cmd +0.20)

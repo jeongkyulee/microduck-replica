@@ -1,0 +1,60 @@
+== v8 2026-12-18_20-44-06_walk_v8/model_30490.pt on slopes (before v9)
+RES  0.0deg  stand, face uphill   fall   0%  slide median 0.4 cm, p90 1.4 cm over 8s
+RES  0.0deg  stand, face across   fall   0%  slide median 0.3 cm, p90 2.0 cm over 8s
+RES  0.0deg  walk uphill          fall   0%  got +0.074 m/s (cmd +0.20)
+RES  0.0deg  walk downhill        fall   0%  got +0.063 m/s (cmd +0.20)
+RES  0.0deg  walk across          fall   0%  got +0.061 m/s (cmd +0.20)
+RES  5.0deg  stand, face uphill   fall  14%  slide median 7.9 cm, p90 64.1 cm over 8s
+RES  5.0deg  stand, face across   fall   2%  slide median 1.5 cm, p90 3.6 cm over 8s
+RES  5.0deg  walk uphill          fall  15%  got -0.021 m/s (cmd +0.20)
+RES  5.0deg  walk downhill        fall  52%  got +0.154 m/s (cmd +0.20)
+RES  5.0deg  walk across          fall  44%  got +0.027 m/s (cmd +0.20)
+RES  8.0deg  stand, face uphill   fall  81%  slide median 48.1 cm, p90 119.7 cm over 8s
+RES  8.0deg  stand, face across   fall  48%  slide median 5.5 cm, p90 72.6 cm over 8s
+RES  8.0deg  walk uphill          fall  73%  got -0.011 m/s (cmd +0.20)
+RES  8.0deg  walk downhill        fall  95%  got +0.195 m/s (cmd +0.20)
+RES  8.0deg  walk across          fall  92%  got +0.002 m/s (cmd +0.20)
+RES 10.0deg  stand, face uphill   fall  98%  slide median 70.5 cm, p90 84.5 cm over 8s
+RES 10.0deg  stand, face across   fall  92%  slide median 60.3 cm, p90 89.7 cm over 8s
+RES 10.0deg  walk uphill          fall  92%  got -0.059 m/s (cmd +0.20)
+RES 10.0deg  walk downhill        fall  98%  got +0.020 m/s (cmd +0.20)
+RES 10.0deg  walk across          fall  98%  got +0.029 m/s (cmd +0.20)
+== v9 logs/rsl_rl/velstand/2026-12-19_04-18-38_walk_v9/model_33489.pt
+RES  0.0deg  stand, face uphill   fall   0%  slide median 0.9 cm, p90 1.5 cm over 8s
+RES  0.0deg  stand, face across   fall   1%  slide median 0.9 cm, p90 1.8 cm over 8s
+RES  0.0deg  walk uphill          fall   0%  got +0.010 m/s (cmd +0.20)
+RES  0.0deg  walk downhill        fall   1%  got +0.006 m/s (cmd +0.20)
+RES  0.0deg  walk across          fall   1%  got +0.009 m/s (cmd +0.20)
+RES  5.0deg  stand, face uphill   fall  12%  slide median 24.2 cm, p90 62.5 cm over 8s
+RES  5.0deg  stand, face across   fall   7%  slide median 2.5 cm, p90 10.2 cm over 8s
+RES  5.0deg  walk uphill          fall   6%  got -0.019 m/s (cmd +0.20)
+RES  5.0deg  walk downhill        fall  24%  got +0.065 m/s (cmd +0.20)
+RES  5.0deg  walk across          fall   7%  got +0.013 m/s (cmd +0.20)
+RES  8.0deg  stand, face uphill   fall  44%  slide median 55.8 cm, p90 92.8 cm over 8s
+RES  8.0deg  stand, face across   fall  72%  slide median 11.4 cm, p90 58.8 cm over 8s
+RES  8.0deg  walk uphill          fall  38%  got -0.067 m/s (cmd +0.20)
+RES  8.0deg  walk downhill        fall  71%  got +0.124 m/s (cmd +0.20)
+RES  8.0deg  walk across          fall  74%  got +0.012 m/s (cmd +0.20)
+RES 10.0deg  stand, face uphill   fall  82%  slide median 89.4 cm, p90 111.5 cm over 8s
+RES 10.0deg  stand, face across   fall 100%  all fell
+RES 10.0deg  walk uphill          fall  68%  got -0.102 m/s (cmd +0.20)
+RES 10.0deg  walk downhill        fall  97%  got +0.144 m/s (cmd +0.20)
+RES 10.0deg  walk across          fall 100%  all fell
+-- getup REALPOSE=1
+RES 2026-12-19_04-18-38_walk_v9/model_33489.pt VIN=train KP=1 REAL=n FILT=0 T=10.0s
+  up 2%  median 0.48s
+  head turned >0.5 rad while down: 48%   rolled toward head: 46%   max |head_yaw| median 0.50 rad
+  sat up without rolling (max |side| < 0.7 while down) among up: 75%   peak hip_pitch speed while down median 4.3 rad/s
+  among those up: rolled toward head 25%
+-- getup FACE_DOWN=0
+RES 2026-12-19_04-18-38_walk_v9/model_33489.pt VIN=train KP=1 REAL=n FILT=0 T=10.0s
+  up 0%  median nans
+  head turned >0.5 rad while down: 59%   rolled toward head: 66%   max |head_yaw| median 0.51 rad
+  sat up without rolling (max |side| < 0.7 while down) among up: 0%   peak hip_pitch speed while down median 4.6 rad/s
+  among those up: rolled toward head 0%
+-- flat walk
+RES cmd (+0.20,+0.00,+0.00)  got vx +0.001 vy -0.031 m/s  yaw err -10.6 deg/s (|.| p90 28.9)  fall 0%  sway rms 0.66 rad/s
+RES cmd (-0.15,+0.00,+0.00)  got vx -0.001 vy -0.000 m/s  yaw err +0.5 deg/s (|.| p90 1.0)  fall 1%  sway rms 0.25 rad/s
+RES cmd (+0.00,+0.15,+0.00)  got vx +0.000 vy +0.000 m/s  yaw err -1.3 deg/s (|.| p90 1.9)  fall 0%  sway rms 0.17 rad/s
+RES cmd (+0.00,-0.15,+0.00)  got vx +0.000 vy -0.001 m/s  yaw err +1.1 deg/s (|.| p90 1.8)  fall 1%  sway rms 0.19 rad/s
+RES cmd (+0.00,+0.00,+0.00)  got vx -0.000 vy -0.000 m/s  yaw err +0.3 deg/s (|.| p90 0.9)  fall 1%  sway rms 0.15 rad/s

@@ -10,7 +10,11 @@ from dataclasses import dataclass
 import torch
 from mjlab.actuator.actuator import ActuatorCmd
 
-from .friction_dr_bam import FrictionDRBamActuator, FrictionDRBamActuatorCfg
+from .friction_dr_bam import (
+    BacklashEncoderBamActuator,
+    FrictionDRBamActuator,
+    FrictionDRBamActuatorCfg,
+)
 
 
 class FeetechBamActuator(FrictionDRBamActuator):
@@ -43,3 +47,13 @@ class FeetechBamActuator(FrictionDRBamActuator):
 class FeetechBamActuatorCfg(FrictionDRBamActuatorCfg):
     def build(self, entity, target_ids, target_names) -> FeetechBamActuator:
         return FeetechBamActuator(self, entity, target_ids, target_names)
+
+
+class FeetechBacklashBamActuator(FeetechBamActuator, BacklashEncoderBamActuator):
+    """Feetech goal limiter + firmware PD that reads the encoder through backlash."""
+
+
+@dataclass(kw_only=True)
+class FeetechBacklashBamActuatorCfg(FrictionDRBamActuatorCfg):
+    def build(self, entity, target_ids, target_names) -> FeetechBacklashBamActuator:
+        return FeetechBacklashBamActuator(self, entity, target_ids, target_names)

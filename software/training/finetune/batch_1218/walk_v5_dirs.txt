@@ -1,0 +1,13 @@
+RES cmd (+0.20,+0.00,+0.00)  got vx +0.052 vy -0.000 m/s  yaw err -0.8 deg/s (|.| p90 9.1)  fall 0%  sway rms 0.64 rad/s
+RES cmd (-0.15,+0.00,+0.00)  got vx -0.001 vy +0.000 m/s  yaw err -0.2 deg/s (|.| p90 6.5)  fall 0%  sway rms 0.52 rad/s
+RES cmd (+0.00,+0.15,+0.00)  got vx -0.000 vy +0.000 m/s  yaw err -0.4 deg/s (|.| p90 1.7)  fall 0%  sway rms 0.23 rad/s
+RES cmd (+0.00,-0.15,+0.00)  got vx +0.000 vy -0.000 m/s  yaw err -0.3 deg/s (|.| p90 1.3)  fall 0%  sway rms 0.22 rad/s
+RES cmd (+0.00,+0.00,+0.00)  got vx -0.000 vy +0.000 m/s  yaw err -0.0 deg/s (|.| p90 0.2)  fall 0%  sway rms 0.03 rad/s
+== logs/rsl_rl/velstand/2026-12-14_11-08-49_walk_getup3_hd1910/model_13096.pt
+RES cmd (+0.20,+0.00,+0.00)  got vx +0.071 vy +0.034 m/s  yaw err +11.4 deg/s (|.| p90 23.7)  fall 0%  sway rms 0.75 rad/s
+RES cmd (-0.15,+0.00,+0.00)  got vx -0.000 vy +0.000 m/s  yaw err -0.7 deg/s (|.| p90 8.3)  fall 0%  sway rms 0.46 rad/s
+RES cmd (+0.00,+0.15,+0.00)  got vx -0.000 vy +0.001 m/s  yaw err -0.7 deg/s (|.| p90 19.7)  fall 0%  sway rms 0.42 rad/s
+== logs/rsl_rl/velstand/2026-12-16_13-00-11_lowpose_steady/model_15998.pt
+RES cmd (+0.20,+0.00,+0.00)  got vx +0.053 vy +0.020 m/s  yaw err +6.9 deg/s (|.| p90 17.3)  fall 0%  sway rms 0.65 rad/s
+RES cmd (-0.15,+0.00,+0.00)  got vx -0.000 vy +0.000 m/s  yaw err -0.3 deg/s (|.| p90 12.3)  fall 0%  sway rms 0.50 rad/s
+RES cmd (+0.00,+0.15,+0.00)  got vx +0.000 vy +0.001 m/s  yaw err -0.4 deg/s (|.| p90 1.1)  fall 0%  sway rms 0.22 rad/s

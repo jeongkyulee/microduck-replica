@@ -1,0 +1,4 @@
+new payload=0.065   went over 82%   over+upright at end 82%   max|head_yaw| median 88 deg, p90 96 deg   time to go over: median 0.38s  p10 0.02s  p90 0.40s  (card skill window 1.0 s) 
+new payload=0.12   went over 81%   over+upright at end 81%   max|head_yaw| median 91 deg, p90 103 deg   time to go over: median 0.36s  p10 0.02s  p90 0.40s  (card skill window 1.0 s) 
+old payload=0.065   went over 83%   over+upright at end 82%   max|head_yaw| median 113 deg, p90 123 deg   time to go over: median 0.38s  p10 0.02s  p90 0.42s  (card skill window 1.0 s) 
+old payload=0.12   went over 82%   over+upright at end 64%   max|head_yaw| median 119 deg, p90 128 deg   time to go over: median 0.38s  p10 0.02s  p90 0.40s  (card skill window 1.0 s) 

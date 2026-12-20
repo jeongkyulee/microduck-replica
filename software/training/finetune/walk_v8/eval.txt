@@ -1,0 +1,18 @@
+== logs/rsl_rl/velstand/2026-12-18_20-44-06_walk_v8/model_30490.pt
+-- REALPOSE=1
+RES 2026-12-18_20-44-06_walk_v8/model_30490.pt VIN=train KP=1 REAL=n FILT=0 T=10.0s
+  up 100%  median 0.64s
+  head turned >0.5 rad while down: 88%   rolled toward head: 0%   max |head_yaw| median 0.57 rad
+  sat up without rolling (max |side| < 0.7 while down) among up: 1%   peak hip_pitch speed while down median 8.1 rad/s
+  among those up: rolled toward head 0%
+-- FACE_DOWN=0
+RES 2026-12-18_20-44-06_walk_v8/model_30490.pt VIN=train KP=1 REAL=n FILT=0 T=10.0s
+  up 100%  median 0.68s
+  head turned >0.5 rad while down: 69%   rolled toward head: 0%   max |head_yaw| median 0.55 rad
+  sat up without rolling (max |side| < 0.7 while down) among up: 0%   peak hip_pitch speed while down median 7.7 rad/s
+  among those up: rolled toward head 0%
+RES cmd (+0.20,+0.00,+0.00)  got vx +0.166 vy +0.027 m/s  yaw err +2.6 deg/s (|.| p90 12.0)  fall 0%  sway rms 1.00 rad/s
+RES cmd (-0.15,+0.00,+0.00)  got vx -0.002 vy +0.000 m/s  yaw err +0.3 deg/s (|.| p90 7.6)  fall 0%  sway rms 0.45 rad/s
+RES cmd (+0.00,+0.15,+0.00)  got vx +0.000 vy +0.003 m/s  yaw err -0.9 deg/s (|.| p90 8.8)  fall 0%  sway rms 0.65 rad/s
+RES cmd (+0.00,-0.15,+0.00)  got vx -0.000 vy +0.000 m/s  yaw err +0.5 deg/s (|.| p90 8.2)  fall 0%  sway rms 0.36 rad/s
+RES cmd (+0.00,+0.00,+0.00)  got vx -0.000 vy -0.000 m/s  yaw err +0.1 deg/s (|.| p90 0.3)  fall 0%  sway rms 0.04 rad/s

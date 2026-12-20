@@ -113,3 +113,38 @@ class FlatRampTerrainCfg(SubTerrainCfg):
                 TerrainGeometry(geom=runout, color=(0.5, 0.5, 0.5, 1.0)),
             ],
         )
+
+
+@dataclass(kw_only=True)
+class TiltedPlaneTerrainCfg(SubTerrainCfg):
+    """One flat plane tilted by an angle around a random horizontal axis (walk v9).
+
+    The whole tile is a constant slope, so the robot spawns (stand / walk / get up)
+    ON the slope instead of on a flat platform it may never leave. Angle is
+    interpolated by difficulty over [deg_min, deg_max]; the uphill direction is
+    random per tile (axis_yaw_range) so up/down/across-slope all get trained.
+    Tile edges at ±size/2 sit ±size/2·tan(angle) high — cliffs between tiles are
+    ~4 m from spawn, rarely reached within one episode.
+    """
+
+    deg_min: float = 2.0
+    deg_max: float = 12.0
+    axis_yaw_range: tuple = (-math.pi, math.pi)
+    thickness: float = 0.5
+
+    def function(self, difficulty: float, spec: mujoco.MjSpec, rng) -> TerrainOutput:
+        body = spec.body("terrain")
+        th = ramp_angle_by_difficulty(difficulty, self.deg_min, self.deg_max)
+        phi = float(rng.uniform(*self.axis_yaw_range))
+        ax = np.array([math.cos(phi), math.sin(phi), 0.0])
+        q = np.array([math.cos(th / 2), *(math.sin(th / 2) * ax)])
+        # Normal = R(q)·z. For axis in the xy plane: n = (s·ay, -s·ax, c)·…
+        n = np.array([math.sin(th) * ax[1], -math.sin(th) * ax[0], math.cos(th)])
+        c = np.array([self.size[0] / 2.0, self.size[1] / 2.0, 0.0])
+        geom = body.add_geom(
+            type=mujoco.mjtGeom.mjGEOM_BOX,
+            size=(self.size[0] / 2.0, self.size[1] / 2.0, self.thickness / 2.0),
+            pos=tuple(c - (self.thickness / 2.0) * n),
+            quat=tuple(q),
+        )
+        return TerrainOutput(origin=c, geometries=[TerrainGeometry(geom=geom, color=(0.55, 0.6, 0.5, 1.0))])

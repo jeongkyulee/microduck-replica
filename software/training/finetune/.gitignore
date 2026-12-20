@@ -1,0 +1,7 @@
+# Run outputs and downloaded third-party policies stay local.
+*.log
+archive/
+status.txt
+kissqy_onnx/
+# SD-card install package: contains kissqy manifests/contracts (personal, non-commercial)
+sd_package/

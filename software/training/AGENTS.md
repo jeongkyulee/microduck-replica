@@ -40,6 +40,14 @@ Never launch a long run without one.
 - `tests/` — cfg-invariant and mdp-function regression tests (CPU, no GPU needed).
 - `retrain/` — duck-1372 (heavier-head build) retrain launcher + README; head
   payload model/DR is `HEAD_PAYLOAD_*` / `add_head_payload_randomization`.
+- `finetune/` + `scripts/onnx_to_checkpoint.py` — resume training from a deployed
+  ONNX (actor-only checkpoint; `MICRODUCK_ACTOR_FREEZE_ITERS` warms up the critic).
+- **This replica runs Feetech HD-1910 servos, not XL330.** Base tasks simulate
+  XL330; train for the real duck on the `<task>-HD1910` twins
+  (`use_hd1910_actuators`, LuwuDynamics 1910 M6, kp_fw=5). Card policies fail
+  ~80% on XL330 vs ~5–8% on HD-1910 (finetune/README.md).
+- `scripts/record_video.py` — close-up headless MP4 of a checkpoint
+  (`--cfg.prone-prob 1` for VelStand fall-recovery demos).
 
 ## Invariants — do not break these
 

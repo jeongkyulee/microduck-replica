@@ -1,0 +1,63 @@
+== stage A (logs/rsl_rl/velstand/2026-12-19_07-11-51_walk_v10A) checkpoint check
+  model_30500.pt flat vx +0.175  getup(real pose) 98%
+  model_31000.pt flat vx +0.155  getup(real pose) 95%
+  model_31500.pt flat vx +0.135  getup(real pose) 97%
+  model_31989.pt flat vx +0.135  getup(real pose) 97%
+  kept logs/rsl_rl/velstand/2026-12-19_07-11-51_walk_v10A/model_31989.pt
+-- slopes model_31989.pt
+RES  0.0deg  stand, face uphill   fall   0%  slide median 0.2 cm, p90 0.9 cm over 8s
+RES  0.0deg  stand, face across   fall   0%  slide median 0.2 cm, p90 0.8 cm over 8s
+RES  0.0deg  walk uphill          fall   0%  got +0.050 m/s (cmd +0.20)
+RES  0.0deg  walk downhill        fall   0%  got +0.043 m/s (cmd +0.20)
+RES  0.0deg  walk across          fall   0%  got +0.043 m/s (cmd +0.20)
+RES  5.0deg  stand, face uphill   fall   0%  slide median 5.5 cm, p90 33.8 cm over 8s
+RES  5.0deg  stand, face across   fall   0%  slide median 1.7 cm, p90 2.8 cm over 8s
+RES  5.0deg  walk uphill          fall   1%  got -0.001 m/s (cmd +0.20)
+RES  5.0deg  walk downhill        fall   9%  got +0.119 m/s (cmd +0.20)
+RES  5.0deg  walk across          fall  14%  got +0.071 m/s (cmd +0.20)
+RES  8.0deg  stand, face uphill   fall  38%  slide median 53.0 cm, p90 79.7 cm over 8s
+RES  8.0deg  stand, face across   fall  21%  slide median 28.5 cm, p90 76.1 cm over 8s
+RES  8.0deg  walk uphill          fall  20%  got -0.006 m/s (cmd +0.20)
+RES  8.0deg  walk downhill        fall  62%  got +0.169 m/s (cmd +0.20)
+RES  8.0deg  walk across          fall  67%  got +0.011 m/s (cmd +0.20)
+RES 10.0deg  stand, face uphill   fall  70%  slide median 65.1 cm, p90 102.5 cm over 8s
+RES 10.0deg  stand, face across   fall  62%  slide median 65.9 cm, p90 92.2 cm over 8s
+RES 10.0deg  walk uphill          fall  64%  got -0.070 m/s (cmd +0.20)
+RES 10.0deg  walk downhill        fall  88%  got +0.186 m/s (cmd +0.20)
+RES 10.0deg  walk across          fall  91%  got +0.011 m/s (cmd +0.20)
+== stage B (logs/rsl_rl/velstand/2026-12-19_08-34-38_walk_v10B) checkpoint check
+  model_32000.pt flat vx +0.146  getup(real pose) 92%
+  model_32500.pt flat vx +0.155  getup(real pose) 88%
+  model_33000.pt flat vx +0.144  getup(real pose) 85%
+  model_33488.pt flat vx +0.162  getup(real pose) 99%
+  kept logs/rsl_rl/velstand/2026-12-19_08-34-38_walk_v10B/model_33488.pt
+-- slopes model_33488.pt
+RES  0.0deg  stand, face uphill   fall   0%  slide median 0.3 cm, p90 1.2 cm over 8s
+RES  0.0deg  stand, face across   fall   0%  slide median 0.4 cm, p90 1.8 cm over 8s
+RES  0.0deg  walk uphill          fall   0%  got +0.115 m/s (cmd +0.20)
+RES  0.0deg  walk downhill        fall   0%  got +0.115 m/s (cmd +0.20)
+RES  0.0deg  walk across          fall   0%  got +0.098 m/s (cmd +0.20)
+RES  5.0deg  stand, face uphill   fall   9%  slide median 11.0 cm, p90 33.5 cm over 8s
+RES  5.0deg  stand, face across   fall   0%  slide median 4.0 cm, p90 11.0 cm over 8s
+RES  5.0deg  walk uphill          fall  12%  got -0.000 m/s (cmd +0.20)
+RES  5.0deg  walk downhill        fall  43%  got +0.115 m/s (cmd +0.20)
+RES  5.0deg  walk across          fall  24%  got +0.045 m/s (cmd +0.20)
+RES  8.0deg  stand, face uphill   fall  23%  slide median 39.0 cm, p90 76.9 cm over 8s
+RES  8.0deg  stand, face across   fall  15%  slide median 5.2 cm, p90 24.8 cm over 8s
+RES  8.0deg  walk uphill          fall  36%  got -0.012 m/s (cmd +0.20)
+RES  8.0deg  walk downhill        fall  84%  got +0.135 m/s (cmd +0.20)
+RES  8.0deg  walk across          fall  85%  got +0.026 m/s (cmd +0.20)
+RES 10.0deg  stand, face uphill   fall  53%  slide median 49.7 cm, p90 110.6 cm over 8s
+RES 10.0deg  stand, face across   fall  55%  slide median 6.1 cm, p90 14.4 cm over 8s
+RES 10.0deg  walk uphill          fall  56%  got -0.064 m/s (cmd +0.20)
+RES 10.0deg  walk downhill        fall  96%  got +0.144 m/s (cmd +0.20)
+RES 10.0deg  walk across          fall  97%  got +0.003 m/s (cmd +0.20)
+-- flat walk all directions
+RES cmd (+0.20,+0.00,+0.00)  got vx +0.160 vy +0.013 m/s  yaw err +0.7 deg/s (|.| p90 15.1)  fall 0%  sway rms 0.91 rad/s
+RES cmd (-0.15,+0.00,+0.00)  got vx -0.001 vy -0.000 m/s  yaw err +0.8 deg/s (|.| p90 1.2)  fall 0%  sway rms 0.08 rad/s
+RES cmd (+0.00,+0.15,+0.00)  got vx -0.000 vy +0.000 m/s  yaw err -0.1 deg/s (|.| p90 0.5)  fall 0%  sway rms 0.10 rad/s
+RES cmd (+0.00,-0.15,+0.00)  got vx -0.000 vy -0.000 m/s  yaw err +0.5 deg/s (|.| p90 1.2)  fall 0%  sway rms 0.18 rad/s
+RES cmd (+0.00,+0.00,+0.00)  got vx -0.000 vy -0.000 m/s  yaw err +0.1 deg/s (|.| p90 0.4)  fall 0%  sway rms 0.10 rad/s
+-- getup flat back
+RES 2026-12-19_08-34-38_walk_v10B/model_33488.pt VIN=train KP=1 REAL=n FILT=0 T=10.0s
+  up 93%  median 0.96s

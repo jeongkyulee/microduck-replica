@@ -1,0 +1,24 @@
+RES 2026-12-14_16-19-10_head120
+  push 0.3 m/s  fall: front   1%  back   0%  left   1%  right   0%   (fell before push: 0)
+  push 0.5 m/s  fall: front   5%  back   5%  left   5%  right  11%   (fell before push: 0)
+  push 0.7 m/s  fall: front  22%  back  19%  left  25%  right  30%   (fell before push: 1)
+  push 0.9 m/s  fall: front  72%  back  73%  left  77%  right  74%   (fell before push: 1)
+RES 2026-12-14_16-19-10_head120/model_13999.pt
+  trunk ang speed     0.222 rad/s
+  leg action rms      0.0652 rad, peak freq 1.8 Hz
+RES 2026-12-16_13-00-11_lowpose_steady
+  push 0.3 m/s  fall: front   0%  back   1%  left   0%  right   0%   (fell before push: 0)
+  push 0.5 m/s  fall: front   4%  back   2%  left   5%  right   1%   (fell before push: 0)
+  push 0.7 m/s  fall: front  21%  back  16%  left  15%  right  21%   (fell before push: 0)
+  push 0.9 m/s  fall: front  78%  back  71%  left  71%  right  76%   (fell before push: 0)
+RES 2026-12-16_13-00-11_lowpose_steady/model_15998.pt
+  trunk ang speed     0.033 rad/s
+  leg action rms      0.0134 rad, peak freq 22.4 Hz
+RES 2026-12-16_15-32-28_lowpose_cardlimits
+  push 0.3 m/s  fall: front   0%  back   0%  left   0%  right   0%   (fell before push: 0)
+  push 0.5 m/s  fall: front   7%  back   7%  left   5%  right  11%   (fell before push: 0)
+  push 0.7 m/s  fall: front  28%  back  24%  left  20%  right  21%   (fell before push: 0)
+  push 0.9 m/s  fall: front  55%  back  60%  left  55%  right  67%   (fell before push: 0)
+RES 2026-12-16_15-32-28_lowpose_cardlimits/model_16997.pt
+  trunk ang speed     0.045 rad/s
+  leg action rms      0.0185 rad, peak freq 0.2 Hz

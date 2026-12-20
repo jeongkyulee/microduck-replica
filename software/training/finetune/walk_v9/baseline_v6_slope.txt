@@ -1,0 +1,7 @@
+RES  0.0deg  stand, face uphill   fall   0%  slide median 0.2 cm, p90 0.7 cm over 8s
+RES  0.0deg  stand, face across   fall   0%  slide median 0.2 cm, p90 1.0 cm over 8s
+RES  0.0deg  walk uphill          fall   0%  got +0.133 m/s (cmd +0.20)
+RES  0.0deg  walk downhill        fall   0%  got +0.129 m/s (cmd +0.20)
+RES  0.0deg  walk across          fall   0%  got +0.114 m/s (cmd +0.20)
+RES  5.0deg  stand, face uphill   fall   7%  slide median 4.7 cm, p90 45.6 cm over 8s
+RES  5.0deg  stand, face across   fall   1%  slide median 1.7 cm, p90 9.1 cm over 8s

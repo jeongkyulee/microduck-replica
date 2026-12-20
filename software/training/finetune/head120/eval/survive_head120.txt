@@ -1,0 +1,12 @@
+kick_right new RES Mjlab-BallKick-Flat-MicroDuck-HD1910-Robust fail=15 timeout=3057 fail_frac=0.00
+kick_right old RES Mjlab-BallKick-Flat-MicroDuck-HD1910-Robust fail=100 timeout=2979 fail_frac=0.03
+kick_left new RES Mjlab-BallKickLeft-Flat-Backlash-MicroDuck-HD1910-Robust fail=4 timeout=3068 fail_frac=0.00
+kick_left old RES Mjlab-BallKickLeft-Flat-Backlash-MicroDuck-HD1910-Robust fail=44 timeout=3029 fail_frac=0.01
+walk new RES Mjlab-VelStand-Rough-Backlash-MicroDuck-HD1910-GetUp-Head120 fail=947 timeout=493 fail_frac=0.66
+walk old RES Mjlab-VelStand-Rough-Backlash-MicroDuck-HD1910-GetUp-Head120 fail=1078 timeout=485 fail_frac=0.69
+sitstand new RES Mjlab-SitStand-Flat-MicroDuck-HD1910-Head120 fail=0 timeout=1024 fail_frac=0.00
+sitstand old RES Mjlab-SitStand-Flat-MicroDuck-HD1910-Head120 fail=0 timeout=1024 fail_frac=0.00
+ground_pick new RES Mjlab-GroundPick-Flat-Backlash-MicroDuck-HD1910-Head120 fail=0 timeout=512 fail_frac=0.00
+ground_pick old RES Mjlab-GroundPick-Flat-Backlash-MicroDuck-HD1910-Head120 fail=10 timeout=506 fail_frac=0.02
+roulade new RES Mjlab-Roulade-Flat-MicroDuck-HD1910-Head120 fail=0 timeout=3072 fail_frac=0.00
+roulade old RES Mjlab-Roulade-Flat-MicroDuck-HD1910-Head120 fail=0 timeout=3072 fail_frac=0.00

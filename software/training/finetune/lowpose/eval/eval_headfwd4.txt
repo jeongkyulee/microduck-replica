@@ -1,0 +1,52 @@
+######## logs/rsl_rl/velstand/2026-12-16_22-30-37_lowpose_headfwd4/model_21493.pt
+RES vx_cmd=0.00 (actual -0.000 m/s)  neck -0.05 head_pitch -0.02 yaw -0.01 roll -0.02  [2026-12-16_22-30-37_lowpose_headfwd4]
+RES vx_cmd=0.20 (actual +0.072 m/s)  neck -0.21 head_pitch -0.19 yaw -0.01 roll -0.03  [2026-12-16_22-30-37_lowpose_headfwd4]
+RES 2026-12-16_22-30-37_lowpose_headfwd4/model_21493.pt
+  action change/step  legs 0.0121 rad  head 0.0075 rad
+  joint speed         legs 0.008 rad/s  head 0.001 rad/s
+  trunk ang speed     0.053 rad/s
+  foot lift-offs      1.69 /s per robot
+  leg action rms      0.0190 rad, peak freq 23.8 Hz
+RES 2026-12-16_22-30-37_lowpose_headfwd4 trunk_z mean 0.1150 p10 0.1121 p90 0.1182  knee -0.006  hip_pitch -0.002
+  joints L hip/knee/ankle R hip/knee/ankle: -0.336 +0.149 +0.446 +0.332 -0.162 -0.488  tilt_deg mean 4.2
+RES 2026-12-16_22-30-37_lowpose_headfwd4/model_21493.pt VIN=train KP=1 REAL=y FILT=0 T=6.0s
+  up 86%  median 0.68s
+  head turned >0.5 rad while down: 99%   rolled toward head: 87%   max |head_yaw| median 1.10 rad
+  targets outside card limits: 7.1% of joint-steps
+  among those up: rolled toward head 98%
+RES 2026-12-16_22-30-37_lowpose_headfwd4/model_21493.pt VIN=6.0 KP=0.75 REAL=y FILT=0 T=6.0s
+  up 85%  median 0.82s
+  head turned >0.5 rad while down: 98%   rolled toward head: 84%   max |head_yaw| median nan rad
+  targets outside card limits: 8.1% of joint-steps
+  among those up: rolled toward head 97%
+RES 2026-12-16_22-30-37_lowpose_headfwd4/model_21493.pt VIN=train KP=1 REAL=y FILT=0 T=6.0s
+  up 82%  median 0.40s
+  head turned >0.5 rad while down: 26%   rolled toward head: 13%   max |head_yaw| median 0.52 rad
+  targets outside card limits: 5.9% of joint-steps
+  among those up: rolled toward head 5%
+RES 2026-12-16_22-30-37_lowpose_headfwd4
+  push 0.3 m/s  fall: front   0%  back   1%  left   0%  right   0%   (fell before push: 0)
+  push 0.5 m/s  fall: front   4%  back   3%  left   2%  right   0%   (fell before push: 0)
+  push 0.7 m/s  fall: front  15%  back  10%  left  23%  right  17%   (fell before push: 0)
+  push 0.9 m/s  fall: front  69%  back  66%  left  69%  right  73%   (fell before push: 0)
+RES standing: joint  target  pos  card-limit  share-at-limit
+  left_hip_yaw     -0.036 -0.021  (-0.436,+0.524)    0.0%
+  left_hip_roll    -0.111 -0.085  (-0.384,+0.384)    0.0%
+  left_hip_pitch   -0.410 -0.407  (-1.571,+1.571)    0.0%
+  left_knee        -0.020 +0.052  (-1.571,+1.571)    0.0%
+  left_ankle       +0.519 +0.505  (-1.222,+1.222)    0.0%
+  neck_pitch       +0.313 +0.307  (-1.571,+1.222)    0.0%
+  head_pitch       +0.311 +0.335  (-1.571,+1.571)    0.0%
+  head_yaw         -0.012 -0.014  (-1.571,+1.571)    0.0%
+  head_roll        -0.010 -0.017  (-0.349,+0.349)    0.0%
+  right_hip_yaw    +0.024 +0.016  (-0.524,+0.436)    0.0%
+  right_hip_roll   +0.121 +0.092  (-0.384,+0.384)    0.0%
+  right_hip_pitch  +0.425 +0.417  (-1.571,+1.571)    0.0%
+  right_knee       +0.041 -0.044  (-1.571,+1.571)    0.0%
+  right_ankle      -0.521 -0.509  (-1.222,+1.222)    0.0%
+[rough terrain] spec_fn: softened 1 terrain geoms (solref=0.04)
+[BamActuator] model='m6' joints=14 kt=0.6238 R=4.9102 vin=range=(6.0, 7.8) drop_gain_range=(0.0, 0.3) force_limit=±0.99Nm friction_base=0.0158 friction_viscous=0.0003 envs=256 device=cuda:0
+--
+RES walk vx=0.2 10 s: heading change median -0.3 deg, |.| median 20.8 p90 70.6; forward 0.80 m, sideways median -0.00 |.| p90 0.53 m  (n=256)
+  share-at-limit walking: {}
+DONE

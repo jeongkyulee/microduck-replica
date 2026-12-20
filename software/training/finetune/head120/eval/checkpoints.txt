@@ -1,0 +1,6 @@
+kick_right|logs/rsl_rl/ball_kick_right/2026-12-14_14-35-40_kick_robust_hd1910/model_13497.pt|logs/rsl_rl/ball_kick_right/2026-12-12_22-48-39_finetune_hd1910/model_11498.pt|Mjlab-BallKick-Flat-MicroDuck-HD1910-Robust
+kick_left|logs/rsl_rl/ball_kick_left/2026-12-14_15-32-20_kick_robust_hd1910/model_13497.pt|logs/rsl_rl/ball_kick_left/2026-12-12_23-14-42_finetune_hd1910/model_11498.pt|Mjlab-BallKickLeft-Flat-Backlash-MicroDuck-HD1910-Robust
+walk|logs/rsl_rl/velstand/2026-12-14_16-19-10_head120/model_13999.pt|logs/rsl_rl/velstand/2026-12-14_11-08-49_walk_getup3_hd1910/model_12500.pt|Mjlab-VelStand-Rough-Backlash-MicroDuck-HD1910-GetUp-Head120
+sitstand|logs/rsl_rl/microduck_sitstand/2026-12-14_17-49-30_head120/model_13497.pt|logs/rsl_rl/microduck_sitstand/2026-12-12_21-14-37_finetune_hd1910/model_11498.pt|Mjlab-SitStand-Flat-MicroDuck-HD1910-Head120
+ground_pick|logs/rsl_rl/ground_pick/2026-12-14_18-30-48_head120/model_12997.pt|logs/rsl_rl/ground_pick/2026-12-12_21-47-13_finetune_hd1910/model_11498.pt|Mjlab-GroundPick-Flat-Backlash-MicroDuck-HD1910-Head120
+roulade|logs/rsl_rl/microduck_roulade/2026-12-14_19-02-58_head120/model_11998.pt|logs/rsl_rl/microduck_roulade/kissqy_init/model_9999.pt|Mjlab-Roulade-Flat-MicroDuck-HD1910-Head120

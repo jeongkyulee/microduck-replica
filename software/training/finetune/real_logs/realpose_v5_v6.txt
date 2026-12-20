@@ -1,0 +1,19 @@
+== logs/rsl_rl/velstand/2026-12-17_16-56-27_getup_roll_v5/model_22992.pt
+  after settle: still fallen 100%  gz median 0.57
+RES 2026-12-17_16-56-27_getup_roll_v5/model_22992.pt VIN=train KP=1 REAL=n FILT=0 T=6.0s
+  up 34%  median 0.52s
+  head turned >0.5 rad while down: 7%   rolled toward head: 30%   max |head_yaw| median 0.39 rad
+  sat up without rolling (max |side| < 0.7 while down) among up: 1%   peak hip_pitch speed while down median 1.2 rad/s
+  among those up: rolled toward head 88%
+== logs/rsl_rl/velstand/2026-12-18_12-12-13_walk_v6/model_25491.pt
+    raise RuntimeError(f"Graph creation error: {runtime.get_error_string()}")
+RuntimeError: Graph creation error: Warp CUDA error 2: out of memory (in function wp_cuda_graph_create_exec, /builds/omniverse/warp/warp/native/warp.cu:2913)
+== logs/rsl_rl/velstand/2026-12-18_12-12-13_walk_v6/model_25491.pt
+    raise RuntimeError(f"Graph creation error: {runtime.get_error_string()}")
+RuntimeError: Graph creation error: Warp CUDA error 2: out of memory (in function wp_cuda_graph_create_exec, /builds/omniverse/warp/warp/native/warp.cu:2913)
+  after settle: still fallen 100%  gz median 0.56
+RES 2026-12-18_12-12-13_walk_v6/model_25491.pt VIN=train KP=1 REAL=n FILT=0 T=6.0s
+  up 91%  median 1.12s
+  head turned >0.5 rad while down: 26%   rolled toward head: 1%   max |head_yaw| median 0.41 rad
+  sat up without rolling (max |side| < 0.7 while down) among up: 0%   peak hip_pitch speed while down median 9.6 rad/s
+  among those up: rolled toward head 0%

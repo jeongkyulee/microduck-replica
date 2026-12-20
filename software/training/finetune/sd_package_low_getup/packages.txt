@@ -1,0 +1,2 @@
+walk_low	c0f34dabdf2ebf9dfed20b83fa1d200d	낮은 자세 걷기 (HD-1910, 12-13)
+getup_side	4afd8ffebc83a24dd638640622496e87	옆으로 굴러 일어나기 시험용 (HD-1910, 12-13)

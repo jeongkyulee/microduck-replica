@@ -1,0 +1,14 @@
+RES vx=0.3 KP=1 VIN=train  speed 0.296 m/s
+  left_hip_pitch   joint std 0.24  target std 0.42  ratio 0.58
+  left_knee        joint std 0.21  target std 0.47  ratio 0.44
+  left_ankle       joint std 0.19  target std 0.29  ratio 0.66
+  right_hip_pitch  joint std 0.28  target std 0.46  ratio 0.61
+  right_knee       joint std 0.20  target std 0.47  ratio 0.43
+  right_ankle      joint std 0.17  target std 0.25  ratio 0.70
+RES vx=0.3 KP=0.7 VIN=6.0  speed 0.230 m/s
+  left_hip_pitch   joint std 0.22  target std 0.63  ratio 0.35
+  left_knee        joint std 0.13  target std 0.58  ratio 0.22
+  left_ankle       joint std 0.19  target std 0.36  ratio 0.51
+  right_hip_pitch  joint std 0.21  target std 0.60  ratio 0.35
+  right_knee       joint std 0.13  target std 0.57  ratio 0.22
+  right_ankle      joint std 0.14  target std 0.25  ratio 0.56

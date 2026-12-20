@@ -1,0 +1,31 @@
+== logs/rsl_rl/velstand/2026-12-17_16-56-27_getup_roll_v5/model_22992.pt
+-- back starts 
+RES 2026-12-17_16-56-27_getup_roll_v5/model_22992.pt VIN=train KP=1 REAL=n FILT=0 T=6.0s
+  up 81%  median 0.64s
+  head turned >0.5 rad while down: 45%   rolled toward head: 81%   max |head_yaw| median 0.51 rad
+  among those up: rolled toward head 96%
+-- back starts VIN=6.8 KP=0.75
+RES 2026-12-17_16-56-27_getup_roll_v5/model_22992.pt VIN=6.8 KP=0.75 REAL=n FILT=0 T=6.0s
+  up 83%  median 0.74s
+  head turned >0.5 rad while down: 26%   rolled toward head: 85%   max |head_yaw| median 0.45 rad
+  among those up: rolled toward head 100%
+RES standing: joint  target  pos  card-limit  share-at-limit
+  left_hip_yaw     -0.014 -0.007  (-0.436,+0.524)    0.0%
+  left_hip_roll    -0.132 -0.100  (-0.384,+0.384)    0.0%
+  left_hip_pitch   -0.400 -0.401  (-1.571,+1.571)    0.0%
+  left_knee        -0.044 +0.033  (-1.571,+1.571)    0.0%
+  left_ankle       +0.499 +0.478  (-1.222,+1.222)    0.0%
+  neck_pitch       +0.347 +0.341  (-1.571,+1.222)    0.0%
+  head_pitch       +0.317 +0.347  (-1.571,+1.571)    0.0%
+  head_yaw         +0.011 +0.012  (-1.571,+1.571)    0.0%
+  head_roll        +0.006 +0.002  (-0.349,+0.349)    0.0%
+  right_hip_yaw    +0.011 +0.002  (-0.524,+0.436)    0.0%
+  right_hip_roll   +0.107 +0.083  (-0.384,+0.384)    0.0%
+  right_hip_pitch  +0.430 +0.424  (-1.571,+1.571)    0.0%
+  right_knee       +0.052 -0.026  (-1.571,+1.571)    0.0%
+  right_ankle      -0.484 -0.480  (-1.222,+1.222)    0.0%
+[rough terrain] spec_fn: softened 1 terrain geoms (solref=0.04)
+[BamActuator] model='m6' joints=14 kt=0.6238 R=4.9102 vin=range=(6.0, 7.8) drop_gain_range=(0.0, 0.3) force_limit=±0.99Nm friction_base=0.0158 friction_viscous=0.0003 envs=256 device=cuda:0
+--
+RES walk vx=0.2 10 s: heading change median -22.6 deg, |.| median 34.1 p90 102.8; forward 0.67 m, sideways median -0.16 |.| p90 0.67 m  (n=256)
+  share-at-limit walking: {}

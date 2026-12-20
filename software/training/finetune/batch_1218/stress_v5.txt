@@ -1,0 +1,26 @@
+== back start KP=1
+RES 2026-12-17_16-56-27_getup_roll_v5/model_22992.pt VIN=train KP=1 REAL=n FILT=0 T=6.0s
+  up 73%  median 0.64s
+  head turned >0.5 rad while down: 61%   rolled toward head: 71%   max |head_yaw| median 0.57 rad
+  among those up: rolled toward head 94%
+== back start KP=0.6
+RES 2026-12-17_16-56-27_getup_roll_v5/model_22992.pt VIN=train KP=0.6 REAL=n FILT=0 T=6.0s
+  up 84%  median 0.94s
+  head turned >0.5 rad while down: 30%   rolled toward head: 85%   max |head_yaw| median 0.42 rad
+  among those up: rolled toward head 98%
+== back start KP=0.45
+RES 2026-12-17_16-56-27_getup_roll_v5/model_22992.pt VIN=train KP=0.45 REAL=n FILT=0 T=6.0s
+  up 77%  median 1.52s
+  head turned >0.5 rad while down: 35%   rolled toward head: 74%   max |head_yaw| median 0.41 rad
+  among those up: rolled toward head 94%
+== back start VIN=6.0 KP=0.6
+RES 2026-12-17_16-56-27_getup_roll_v5/model_22992.pt VIN=6.0 KP=0.6 REAL=n FILT=0 T=6.0s
+  up 77%  median 1.18s
+  head turned >0.5 rad while down: 34%   rolled toward head: 74%   max |head_yaw| median 0.42 rad
+  among those up: rolled toward head 94%
+== back start SETTLE=1.5
+  after settle: still fallen 100%  gz median 0.01
+RES 2026-12-17_16-56-27_getup_roll_v5/model_22992.pt VIN=train KP=1 REAL=n FILT=0 T=6.0s
+  up 94%  median 0.66s
+  head turned >0.5 rad while down: 44%   rolled toward head: 90%   max |head_yaw| median 0.51 rad
+  among those up: rolled toward head 95%

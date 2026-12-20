@@ -1,0 +1,12 @@
+== logs/rsl_rl/velstand/2026-12-18_12-12-13_walk_v6/model_25491.pt
+RES cmd (+0.20,+0.00,+0.00)  got vx +0.182 vy -0.040 m/s  yaw err -2.4 deg/s (|.| p90 13.2)  fall 0%  sway rms 0.97 rad/s
+RES cmd (+0.30,+0.00,+0.00)  got vx +0.255 vy -0.024 m/s  yaw err -2.0 deg/s (|.| p90 15.8)  fall 0%  sway rms 1.07 rad/s
+RES cmd (-0.15,+0.00,+0.00)  got vx -0.072 vy +0.039 m/s  yaw err -6.5 deg/s (|.| p90 14.0)  fall 0%  sway rms 0.83 rad/s
+RES cmd (+0.00,+0.15,+0.00)  got vx +0.026 vy +0.074 m/s  yaw err -3.1 deg/s (|.| p90 7.4)  fall 0%  sway rms 0.83 rad/s
+RES cmd (+0.00,-0.15,+0.00)  got vx -0.000 vy -0.000 m/s  yaw err +0.9 deg/s (|.| p90 4.5)  fall 0%  sway rms 0.38 rad/s
+RES cmd (+0.00,+0.00,+0.00)  got vx +0.000 vy -0.000 m/s  yaw err -0.1 deg/s (|.| p90 0.3)  fall 0%  sway rms 0.03 rad/s
+RES 2026-12-18_12-12-13_walk_v6/model_25491.pt VIN=train KP=1 REAL=n FILT=0 T=6.0s
+  up 87%  median 0.66s
+  head turned >0.5 rad while down: 20%   rolled toward head: 6%   max |head_yaw| median 0.39 rad
+  sat up without rolling (max |side| < 0.7 while down) among up: 0%   peak hip_pitch speed while down median 9.9 rad/s
+  among those up: rolled toward head 5%
