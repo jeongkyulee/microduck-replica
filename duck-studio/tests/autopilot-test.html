@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><pre id="o">running</pre>
+<script type="module">
+import { AUTO_DEFAULTS as P, perceive, decide, toSticks } from '../web/autopilot.js';
+const out = [];
+const ok = (c, msg) => out.push((c ? 'PASS ' : 'FAIL ') + msg);
+// build a frame: fn(row, col) -> mm or null(no target) or 'bad'
+const F = (fn) => { const d = [], s = []; for (let i = 0; i < 64; i++) { const v = fn(Math.floor(i / 8), i % 8);
+  if (v === null) { d.push(0); s.push(255); } else if (v === 'bad') { d.push(0); s.push(3); } else { d.push(v); s.push(5); } } return { distance_mm: d, status: s }; };
+const V = { rows: 'mid', rot: 0, mirror: false };
+const open = F(() => null);
+const wallFront = (mm) => F(() => mm);
+const leftWall = F((r, c) => (c === 0 ? 600 : null));
+const leftClose = F((r, c) => (c <= 1 ? 300 : null));
+const blockRightOpenLeft = F((r, c) => (c >= 3 ? 250 : null));
+let s = perceive(open, V); ok(s.front === Infinity && !s.shaky, 'open: front inf');
+let r = decide(s, null, P, 0); ok(r.vx === P.speed && r.vyaw === 0 && r.mem.mode === 'go', 'open: full speed straight ' + r.vx);
+s = perceive(wallFront(600), V); r = decide(s, null, P, 0); ok(r.vx > 0 && r.vx < P.speed, 'wall 600: slower ' + r.vx.toFixed(3));
+s = perceive(wallFront(300), V); r = decide(s, null, P, 0); ok(r.vx === 0 && r.mem.mode === 'turn' && r.vyaw !== 0, 'wall 300: turn ' + r.vyaw);
+s = perceive(blockRightOpenLeft, V); r = decide(s, null, P, 0); ok(r.mem.mode === 'turn' && r.vyaw > 0, 'right blocked: turns LEFT ' + r.vyaw);
+const blockLeft = F((r, c) => (c <= 4 ? 250 : null));
+s = perceive(blockLeft, V); r = decide(s, null, P, 0); ok(r.mem.mode === 'turn' && r.vyaw < 0, 'left blocked: turns RIGHT ' + r.vyaw);
+// keep turning while blocked, end when clear (after 0.4 s), hysteresis
+let mem = r.mem; s = perceive(wallFront(450), V); r = decide(s, mem, P, 1000); ok(r.mem.mode === 'turn', '450 mm during turn: keep turning (hysteresis)');
+s = perceive(open, V); r = decide(s, mem, P, 200); ok(r.mem.mode === 'turn', 'clear but <0.4 s: keep turning');
+r = decide(s, mem, P, 1500); ok(r.mem.mode === 'go' && r.vx > 0, 'clear after 1.5 s: go');
+s = perceive(wallFront(300), V); r = decide(s, mem, P, 11000); ok(r.mem.mode === 'stuck' && r.vx === 0 && r.vyaw === 0, 'turn >10 s: stuck stop');
+r = decide(perceive(open, V), r.mem, P, 12000); ok(r.mem.mode === 'stuck' && r.vx === 0, 'stuck stays stopped');
+s = perceive(leftWall, V); r = decide(s, null, P, 0); ok(r.vx > 0 && r.vyaw < 0, 'wall on left outside body path: keep going, steer right ' + r.vyaw.toFixed(3));
+s = perceive(leftClose, V); r = decide(s, null, P, 0); ok(r.mem.mode === 'turn' && r.vyaw < 0, 'wall 30 cm inside body path on left: turn right ' + r.vyaw);
+s = perceive(F(() => 'bad'), V); r = decide(s, null, P, 0); ok(s.shaky && r.vx === 0 && r.vyaw === 0, 'unreliable sensor: stop');
+r = decide(null, null, P, 0); ok(r.vx === 0 && r.vyaw === 0, 'no frame: stop');
+// floor rows ignored: obstacle only in bottom rows
+s = perceive(F((r) => (r >= 6 ? 200 : null)), V); ok(s.front === Infinity, 'floor rows ignored (mid rows)');
+// orientation: mirror flips sides
+s = perceive(blockRightOpenLeft, { ...V, mirror: true }); r = decide(s, null, P, 0); ok(r.vyaw < 0, 'mirror flips turn direction');
+// sticks mapping matches backend sticks_to_intent: vx = -ly*v, vyaw = -rx*w
+let k = toSticks(0.15, 0.8, { v: 0.3, w: 1.5 }); ok(Math.abs(-k.ly * 0.3 - 0.15) < 1e-9 && Math.abs(-k.rx * 1.5 - 0.8) < 1e-9, 'sticks map ' + JSON.stringify(k));
+k = toSticks(0.02, 0.05, { v: 0.3, w: 1.5 }); ok(k.ly === -0.1 && k.rx === 0, 'tiny vx lifted to deadzone edge, tiny yaw dropped ' + JSON.stringify(k));
+k = toSticks(0, 0, {}); ok(k.ly === 0 && k.rx === 0, 'zero stays zero');
+k = toSticks(1, -5, { v: 0.3, w: 1.5 }); ok(k.ly === -1 && k.rx === 1, 'clamped');
+const bad = { ...P, clear: 100 }; s = perceive(wallFront(300), V); r = decide(s, null, bad, 0); mem = r.mem;
+r = decide(perceive(wallFront(380), V), mem, bad, 2000); ok(r.mem.mode === 'turn', 'clear<stop guarded: still turning at 380');
+document.getElementById('o').textContent = out.join('\n') + '\nDONE ' + out.filter((x) => x.startsWith('FAIL')).length + ' fail';
+</script>

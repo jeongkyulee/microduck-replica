@@ -65,6 +65,15 @@
 
 위치: [`software/training/finetune/eval/`](software/training/finetune/eval/)
 
+### 5. 덕 스튜디오 (로봇 웹 조종 화면)
+원래 Studio를 한국어로 바꾸고 기능을 더했습니다.
+- 넘어졌을 때 '일어나기' 버튼
+- 조이스틱 창과 라이다 창
+- ToF 센서로 장애물을 피하는 자율주행 창
+- 웹으로 조종할 때 똑바로 걷도록 방향 유지
+
+위치: [`duck-studio/`](duck-studio/)
+
 ## 폴더 안내
 
 | 위치 | 내용 |
@@ -73,6 +82,7 @@
 | [`software/training/src/mjlab_microduck/tasks/`](software/training/src/mjlab_microduck/tasks/) | 학습 환경 (보상, 경사 지형 `slope_terrain.py` 등) |
 | [`software/training/retrain/`](software/training/retrain/) | 무거운 머리 모델로 처음부터 다시 학습 |
 | [`software/training/tests/`](software/training/tests/) | 설정과 변환이 맞는지 확인하는 테스트 |
+| [`duck-studio/`](duck-studio/) | 한국어 Studio와 추가 기능 |
 
 ## 사용한 것
 

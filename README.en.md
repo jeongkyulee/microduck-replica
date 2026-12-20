@@ -65,6 +65,15 @@ Simulation tests that turn what I saw on the real robot into numbers:
 
 Location: [`software/training/finetune/eval/`](software/training/finetune/eval/)
 
+### 5. Duck Studio (the robot's web control panel)
+Translated the original Studio into Korean and added features:
+- A "get up" button for when the robot has fallen
+- Joystick and lidar panels
+- An autopilot panel that avoids obstacles with the ToF sensor
+- Heading hold so the robot walks straight when driven from the web
+
+Location: [`duck-studio/`](duck-studio/)
+
 ## Where things are
 
 | Path | Contents |
@@ -73,6 +82,7 @@ Location: [`software/training/finetune/eval/`](software/training/finetune/eval/)
 | [`software/training/src/mjlab_microduck/tasks/`](software/training/src/mjlab_microduck/tasks/) | Training environments (rewards, slope terrain `slope_terrain.py`, etc.) |
 | [`software/training/retrain/`](software/training/retrain/) | Retraining from scratch with the heavy-head model |
 | [`software/training/tests/`](software/training/tests/) | Tests for configs and conversion |
+| [`duck-studio/`](duck-studio/) | Korean Studio with added features |
 
 ## Built with
 

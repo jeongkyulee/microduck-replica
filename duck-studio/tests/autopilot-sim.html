@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><pre id="o">running</pre>
+<script type="module">
+import { AUTO_DEFAULTS as P, perceive, decide, toSticks } from '../web/autopilot.js';
+// room 3 x 2 m with a 0.4 m box; segments
+const segs = [[0,0,3,0],[3,0,3,2],[3,2,0,2],[0,2,0,0],[1.8,0.8,2.2,0.8],[2.2,0.8,2.2,1.2],[2.2,1.2,1.8,1.2],[1.8,1.2,1.8,0.8]];
+function ray(x, y, a) { let best = Infinity; const dx = Math.cos(a), dy = Math.sin(a);
+  for (const [x1,y1,x2,y2] of segs) { const ex = x2-x1, ey = y2-y1, den = dx*ey - dy*ex; if (Math.abs(den) < 1e-12) continue;
+    const t = ((x1-x)*ey - (y1-y)*ex)/den, u = ((x1-x)*dy - (y1-y)*dx)/den; if (t > 0 && u >= 0 && u <= 1) best = Math.min(best, t); } return best; }
+function segDist(px,py,[x1,y1,x2,y2]) { const ex=x2-x1, ey=y2-y1; const t=Math.max(0,Math.min(1,((px-x1)*ex+(py-y1)*ey)/(ex*ex+ey*ey))); return Math.hypot(px-x1-t*ex, py-y1-t*ey); }
+const FOV = 45 * Math.PI / 180, SENSOR_OFF = 0.05; // ToF 5 cm ahead of body centre
+const lines = [];
+for (const [seed, x0, y0, h0] of [[1,0.5,1.0,0],[2,1.0,0.4,0.3],[3,2.6,1.6,2.5],[4,0.4,1.7,-0.8]]) {
+  let x = x0, y = y0, h = h0, mem = null, minD = Infinity, dist = 0, turns = 0, stuck = false, cmd = { vx: 0, vyaw: 0 }, rnd = seed;
+  const noise = () => { rnd = (rnd * 16807) % 2147483647; return (rnd / 2147483647 - 0.5); };
+  const dt = 1 / 15, lag = 2; const q = [];
+  for (let k = 0; k < 15 * 180; k++) {
+    const sx = x + SENSOR_OFF * Math.cos(h), sy = y + SENSOR_OFF * Math.sin(h);
+    const d = [], s = [];
+    for (let i = 0; i < 64; i++) { const c = i % 8; const a = h + ((3.5 - c) / 8) * FOV; let mm = ray(sx, sy, a) * 1000 * (1 + 0.03 * noise());
+      if (mm > 4000) { d.push(0); s.push(255); } else { d.push(Math.round(mm)); s.push(5); } }
+    const r = decide(perceive({ distance_mm: d, status: s }, { rows: 'mid', rot: 0, mirror: false }), mem, P, k * dt * 1000);
+    if (r.mem.mode === 'turn' && (!mem || mem.mode !== 'turn')) turns++;
+    mem = r.mem; if (mem.mode === 'stuck') { stuck = true; break; }
+    const st = toSticks(r.vx, r.vyaw, { v: 0.3, w: 1.5 });
+    q.push({ vx: -st.ly * 0.3, vyaw: -st.rx * 1.5 }); if (q.length > lag) cmd = q.shift();   // ~130 ms command latency
+    // imperfect walking: 15% speed error and yaw drift
+    h += (cmd.vyaw * (1 + 0.15 * noise()) + 0.05 * noise()) * dt;
+    x += cmd.vx * (1 + 0.15 * noise()) * Math.cos(h) * dt; y += cmd.vx * Math.sin(h) * dt; dist += Math.abs(cmd.vx) * dt;
+    for (const sg of segs) minD = Math.min(minD, segDist(x, y, sg));
+  }
+  lines.push(`start(${x0},${y0}) 180s: travelled ${dist.toFixed(1)} m, turns ${turns}, closest wall ${(minD*100).toFixed(1)} cm, stuck ${stuck}`);
+}
+document.getElementById('o').textContent = lines.join('\n');
+</script>
