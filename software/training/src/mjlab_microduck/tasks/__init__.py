@@ -1128,3 +1128,31 @@ for _st in ("A", "B"):
         rl_cfg=load_rl_cfg("Mjlab-VelStand-Rough-Backlash-MicroDuck"),
         runner_cls=MicroduckOnPolicyRunner,
     )
+
+
+# 2026-12-20 (user, real duck on v10B): stands and takes hits well, but walking forward it falls over
+# and ends up on its side. Sim, walking 0.2 m/s with one sideways push (finetune/eval/walk_push_probe.py):
+#   fall % at 0.5 / 0.7 m/s push   v6 2 / 11   v8 5 / 40   v10A 3 / 34   v10B-33488 41 / 75
+# v11 = resume v10B, harder and more frequent sideways pushes while training (y 0.5 -> 0.8 m/s,
+# every 2–5 s instead of 3–6 s), slopes kept but lighter (15% of envs on 2–8 deg).
+WALK11_PUSH = {"x": (-0.5, 0.5), "y": (-0.8, 0.8)}
+WALK11_PUSH_INTERVAL_S = (2.0, 5.0)
+
+
+def _v11(play=False):
+    cfg = _slope_v9(_walk_v8(_walk_v6(_leg_roll(_hf4(load_env_cfg(
+        "Mjlab-VelStand-Rough-Backlash-MicroDuck-HD1910-GetUp", play=play))))), 0.15, (2.0, 8.0))
+    pr = cfg.events.get("push_robot")
+    if pr is not None:
+        pr.interval_range_s = WALK11_PUSH_INTERVAL_S
+        pr.params["velocity_range"] = dict(WALK11_PUSH)
+    return cfg
+
+
+register_mjlab_task(
+    task_id="Mjlab-VelStand-Rough-Backlash-MicroDuck-HD1910-GetUp-LowPose-HeadFwd11",
+    env_cfg=_v11(),
+    play_env_cfg=_v11(play=True),
+    rl_cfg=load_rl_cfg("Mjlab-VelStand-Rough-Backlash-MicroDuck"),
+    runner_cls=MicroduckOnPolicyRunner,
+)
